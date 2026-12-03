@@ -1,0 +1,21 @@
+# Arquivos gerados pelo Dart e pub
+.dart_tool/
+.packages
+build/
+pubspec.lock
+
+# Cobertura de testes
+coverage/
+
+# Arquivos de IDEs e editores
+.idea/
+.vscode/
+*.iml
+
+# Arquivos do sistema operacional
+.DS_Store
+Thumbs.db
+
+# Variáveis de ambiente ou dados locais sensíveis
+.env
+*.log
