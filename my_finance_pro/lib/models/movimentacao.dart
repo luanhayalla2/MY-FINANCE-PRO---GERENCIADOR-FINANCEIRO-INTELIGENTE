@@ -32,11 +32,11 @@ class Movimentacao {
     required this.tipo,
     required String categoria,
     DateTime? data,
-  })  : _id = id,
-        _descricao = _validarTexto(descricao, 'Descrição'),
-        _valorEmCentavos = _converterParaCentavos(valor),
-        _categoria = _validarTexto(categoria, 'Categoria'),
-        data = data ?? DateTime.now() {
+  }) : _id = id,
+       _descricao = _validarTexto(descricao, 'Descrição'),
+       _valorEmCentavos = _converterParaCentavos(valor),
+       _categoria = _validarTexto(categoria, 'Categoria'),
+       data = data ?? DateTime.now() {
     if (id <= 0) {
       throw ArgumentError('O identificador deve ser maior que zero.');
     }
@@ -88,9 +88,7 @@ class Movimentacao {
     }
     final centavos = (valor * 100).round();
     if (centavos <= 0) {
-      throw ArgumentError(
-        'O valor deve ser de pelo menos R\$ 0,01.',
-      );
+      throw ArgumentError('O valor deve ser de pelo menos R\$ 0,01.');
     }
     return centavos;
   }

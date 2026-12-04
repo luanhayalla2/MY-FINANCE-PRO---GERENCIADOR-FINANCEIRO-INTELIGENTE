@@ -128,39 +128,45 @@ void main() {
       expect(gerenciador.saldoDisponivel, equals(750.00));
     });
 
-    test('7. Deve agrupar despesas por categoria ordenadas do maior para o menor', () {
-      gerenciador.cadastrarMovimentacao(
-        descricao: 'Ônibus',
-        valor: 150.00,
-        tipo: TipoMovimentacao.despesa,
-        categoria: 'Transporte',
-      );
-      gerenciador.cadastrarMovimentacao(
-        descricao: 'Aluguel',
-        valor: 1000.00,
-        tipo: TipoMovimentacao.despesa,
-        categoria: 'Moradia',
-      );
-      gerenciador.cadastrarMovimentacao(
-        descricao: 'Supermercado',
-        valor: 400.00,
-        tipo: TipoMovimentacao.despesa,
-        categoria: 'Alimentação',
-      );
-      gerenciador.cadastrarMovimentacao(
-        descricao: 'Restaurante',
-        valor: 200.00,
-        tipo: TipoMovimentacao.despesa,
-        categoria: 'Alimentação',
-      );
+    test(
+      '7. Deve agrupar despesas por categoria ordenadas do maior para o menor',
+      () {
+        gerenciador.cadastrarMovimentacao(
+          descricao: 'Ônibus',
+          valor: 150.00,
+          tipo: TipoMovimentacao.despesa,
+          categoria: 'Transporte',
+        );
+        gerenciador.cadastrarMovimentacao(
+          descricao: 'Aluguel',
+          valor: 1000.00,
+          tipo: TipoMovimentacao.despesa,
+          categoria: 'Moradia',
+        );
+        gerenciador.cadastrarMovimentacao(
+          descricao: 'Supermercado',
+          valor: 400.00,
+          tipo: TipoMovimentacao.despesa,
+          categoria: 'Alimentação',
+        );
+        gerenciador.cadastrarMovimentacao(
+          descricao: 'Restaurante',
+          valor: 200.00,
+          tipo: TipoMovimentacao.despesa,
+          categoria: 'Alimentação',
+        );
 
-      final agrupado = gerenciador.agruparDespesasPorCategoria();
-      expect(agrupado.keys.toList(), equals(['Moradia', 'Alimentação', 'Transporte']));
-      expect(agrupado['Moradia'], equals(1000.00));
-      expect(agrupado['Alimentação'], equals(600.00));
-      expect(agrupado['Transporte'], equals(150.00));
-      expect(gerenciador.categoriaMaiorGasto, equals('Moradia'));
-    });
+        final agrupado = gerenciador.agruparDespesasPorCategoria();
+        expect(
+          agrupado.keys.toList(),
+          equals(['Moradia', 'Alimentação', 'Transporte']),
+        );
+        expect(agrupado['Moradia'], equals(1000.00));
+        expect(agrupado['Alimentação'], equals(600.00));
+        expect(agrupado['Transporte'], equals(150.00));
+        expect(gerenciador.categoriaMaiorGasto, equals('Moradia'));
+      },
+    );
 
     test('8. Deve filtrar movimentações por tipo', () {
       gerenciador.cadastrarMovimentacao(
@@ -233,92 +239,98 @@ void main() {
       expect(m3.id, equals(3));
     });
 
-    test('11. Deve atualizar os totais automaticamente após exclusão e edição', () {
-      gerenciador.cadastrarMovimentacao(
-        descricao: 'Salário',
-        valor: 2000.00,
-        tipo: TipoMovimentacao.receita,
-        categoria: 'Salário',
-      );
-      final despesa = gerenciador.cadastrarMovimentacao(
-        descricao: 'Compra',
-        valor: 500.00,
-        tipo: TipoMovimentacao.despesa,
-        categoria: 'Compras',
-      );
-
-      expect(gerenciador.saldoDisponivel, equals(1500.00));
-
-      gerenciador.editarMovimentacao(id: despesa.id, valor: 800.00);
-      expect(gerenciador.totalDespesas, equals(800.00));
-      expect(gerenciador.saldoDisponivel, equals(1200.00));
-
-      gerenciador.excluirMovimentacao(despesa.id);
-      expect(gerenciador.totalDespesas, equals(0.0));
-      expect(gerenciador.saldoDisponivel, equals(2000.00));
-    });
-
-    test('12. Deve rejeitar valores inválidos, NaN, infinito e campos vazios', () {
-      expect(
-        () => gerenciador.cadastrarMovimentacao(
-          descricao: 'Teste negativo',
-          valor: -10.0,
-          tipo: TipoMovimentacao.despesa,
-          categoria: 'Outros',
-        ),
-        throwsArgumentError,
-      );
-
-      expect(
-        () => gerenciador.cadastrarMovimentacao(
-          descricao: 'Teste zero',
-          valor: 0.0,
-          tipo: TipoMovimentacao.receita,
-          categoria: 'Outros',
-        ),
-        throwsArgumentError,
-      );
-
-      expect(
-        () => gerenciador.cadastrarMovimentacao(
-          descricao: 'Teste NaN',
-          valor: double.nan,
-          tipo: TipoMovimentacao.receita,
-          categoria: 'Outros',
-        ),
-        throwsArgumentError,
-      );
-
-      expect(
-        () => gerenciador.cadastrarMovimentacao(
-          descricao: 'Teste infinito',
-          valor: double.infinity,
-          tipo: TipoMovimentacao.despesa,
-          categoria: 'Outros',
-        ),
-        throwsArgumentError,
-      );
-
-      expect(
-        () => gerenciador.cadastrarMovimentacao(
-          descricao: '   ',
-          valor: 100.0,
+    test(
+      '11. Deve atualizar os totais automaticamente após exclusão e edição',
+      () {
+        gerenciador.cadastrarMovimentacao(
+          descricao: 'Salário',
+          valor: 2000.00,
           tipo: TipoMovimentacao.receita,
           categoria: 'Salário',
-        ),
-        throwsArgumentError,
-      );
+        );
+        final despesa = gerenciador.cadastrarMovimentacao(
+          descricao: 'Compra',
+          valor: 500.00,
+          tipo: TipoMovimentacao.despesa,
+          categoria: 'Compras',
+        );
 
-      expect(
-        () => gerenciador.cadastrarMovimentacao(
-          descricao: 'Descrição válida',
-          valor: 100.0,
-          tipo: TipoMovimentacao.receita,
-          categoria: '',
-        ),
-        throwsArgumentError,
-      );
-    });
+        expect(gerenciador.saldoDisponivel, equals(1500.00));
+
+        gerenciador.editarMovimentacao(id: despesa.id, valor: 800.00);
+        expect(gerenciador.totalDespesas, equals(800.00));
+        expect(gerenciador.saldoDisponivel, equals(1200.00));
+
+        gerenciador.excluirMovimentacao(despesa.id);
+        expect(gerenciador.totalDespesas, equals(0.0));
+        expect(gerenciador.saldoDisponivel, equals(2000.00));
+      },
+    );
+
+    test(
+      '12. Deve rejeitar valores inválidos, NaN, infinito e campos vazios',
+      () {
+        expect(
+          () => gerenciador.cadastrarMovimentacao(
+            descricao: 'Teste negativo',
+            valor: -10.0,
+            tipo: TipoMovimentacao.despesa,
+            categoria: 'Outros',
+          ),
+          throwsArgumentError,
+        );
+
+        expect(
+          () => gerenciador.cadastrarMovimentacao(
+            descricao: 'Teste zero',
+            valor: 0.0,
+            tipo: TipoMovimentacao.receita,
+            categoria: 'Outros',
+          ),
+          throwsArgumentError,
+        );
+
+        expect(
+          () => gerenciador.cadastrarMovimentacao(
+            descricao: 'Teste NaN',
+            valor: double.nan,
+            tipo: TipoMovimentacao.receita,
+            categoria: 'Outros',
+          ),
+          throwsArgumentError,
+        );
+
+        expect(
+          () => gerenciador.cadastrarMovimentacao(
+            descricao: 'Teste infinito',
+            valor: double.infinity,
+            tipo: TipoMovimentacao.despesa,
+            categoria: 'Outros',
+          ),
+          throwsArgumentError,
+        );
+
+        expect(
+          () => gerenciador.cadastrarMovimentacao(
+            descricao: '   ',
+            valor: 100.0,
+            tipo: TipoMovimentacao.receita,
+            categoria: 'Salário',
+          ),
+          throwsArgumentError,
+        );
+
+        expect(
+          () => gerenciador.cadastrarMovimentacao(
+            descricao: 'Descrição válida',
+            valor: 100.0,
+            tipo: TipoMovimentacao.receita,
+            categoria: '',
+          ),
+          throwsArgumentError,
+        );
+      },
+    );
 
     test('13. Deve tratar identificadores inexistentes na busca, edição e exclusão', () {
       expect(gerenciador.buscarPorId(999), isNull);
@@ -328,10 +340,7 @@ void main() {
         throwsStateError,
       );
 
-      expect(
-        () => gerenciador.excluirMovimentacao(999),
-        throwsStateError,
-      );
+      expect(() => gerenciador.excluirMovimentacao(999), throwsStateError);
     });
 
     test('Deve gerar resumo financeiro assíncrono corretamente', () async {
@@ -356,10 +365,7 @@ void main() {
       expect(qtd, equals(8));
       expect(gerenciador.dadosDemonstrativosCarregados, isTrue);
 
-      expect(
-        () => gerenciador.carregarDadosDemonstrativos(),
-        throwsStateError,
-      );
+      expect(() => gerenciador.carregarDadosDemonstrativos(), throwsStateError);
 
       final qtdExtra = gerenciador.carregarDadosDemonstrativos(
         confirmarDuplicacao: true,
@@ -374,8 +380,14 @@ void main() {
       expect(Validadores.validarValorMonetario('150,50'), equals(150.50));
       expect(Validadores.validarValorMonetario('1.250,75'), equals(1250.75));
       expect(Validadores.validarValorMonetario('99.90'), equals(99.90));
-      expect(() => Validadores.validarValorMonetario('-50'), throwsFormatException);
-      expect(() => Validadores.validarValorMonetario('abc'), throwsFormatException);
+      expect(
+        () => Validadores.validarValorMonetario('-50'),
+        throwsFormatException,
+      );
+      expect(
+        () => Validadores.validarValorMonetario('abc'),
+        throwsFormatException,
+      );
     });
 
     test('Deve formatar valores em reais corretamente', () {

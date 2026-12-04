@@ -120,13 +120,28 @@ dart test
 ## 💡 Exemplos de Utilização
 
 Ao iniciar com `dart run`:
+
 - Escolha a opção `10` para carregar os **dados demonstrativos** (3 receitas e 5 despesas fictícias).
 - Escolha a opção `2` para visualizar todas as movimentações em tabela colorida.
 - Escolha a opção `7` para acompanhar o **Resumo Financeiro** assíncrono.
 - Escolha a opção `8` para visualizar o **Relatório por Categoria** com barras proporcionais.
 - Escolha a opção `9` para ler a **Análise Financeira Inteligente**.
+- Escolha a opção `11` para abrir o **Dashboard Executivo** com contadores animados e gráfico comparativo.
+- Escolha a opção `12` para consultar o **Assistente MY FINANCE AI & Conquistas**.
+- Escolha a opção `13` para gerenciar **Metas Financeiras & Tetos por Categoria**.
+- Escolha a opção `14` para visualizar a **Comparação Mensal**.
+- Escolha a opção `15` para ver o **Histórico de Operações** ou **Exportar Relatórios (.TXT / .CSV)**.
+- Escolha a opção `16` para alternar **Temas Visuais** ou **Ativar/Desativar Animações** (também disponível via `dart run -- --sem-animacoes`).
 
 ---
+
+## 🚀 Recursos do Upgrade Enterprise
+
+- **Identidade Visual & Animações (`AnimacoesTerminal`):** logotipo ASCII exclusivo `MFP`, tela de abertura e encerramento animadas, barra de progresso com `\r`, efeito de digitação, spinner de processamento e contadores animados de valores em `R$`.
+- **Temas Visuais Configuráveis:** *Corporativo Azul*, *Esmeralda Executivo* e *Alto Contraste*.
+- **Dashboard Executivo & Gráficos:** Score de Saúde Financeira (0–100), taxa de economia, gráfico Receitas vs Despesas e radar de alertas.
+- **Assistente MY FINANCE AI:** motor de regras reais que avalia comprometimento, alertas de teto por categoria, recomendações e conquistas financeiras.
+- **Metas, Histórico & Exportação:** metas de economia, limites por categoria, histórico de operações da sessão e exportação em `.txt` e `.csv`.
 
 ## 🧠 Conceitos de Dart Aplicados
 
@@ -141,4 +156,4 @@ Ao iniciar com `dart run`:
 
 - **Como a IA auxiliou no desenvolvimento:** apoiou na estruturação arquitetural do projeto em camadas (`models`, `services`, `reports`, `utils`, `cli`), na escrita da suíte de testes automatizados, na padronização de validações e na formatação da interface CLI com códigos ANSI.
 - **O que foi adaptado pelos participantes:** `[Descreva aqui ajustes de textos, categorias, testes manuais ou personalizações realizadas pela equipe]`.
-- **Como os resultados foram verificados:** execução de `dart analyze` (sem erros/avisos), execução de `dart test` com 17 testes automatizados aprovados e testes manuais interativos via `dart run`.
+- **Como os resultados foram verificados:** execução de `dart format .`, `dart analyze` (sem erros/avisos), execução de `dart test` com 23 testes automatizados aprovados e testes interativos via `dart run`.

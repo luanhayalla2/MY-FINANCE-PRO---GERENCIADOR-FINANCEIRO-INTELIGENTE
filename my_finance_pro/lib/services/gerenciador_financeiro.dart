@@ -1,4 +1,6 @@
+import '../models/meta_financeira.dart';
 import '../models/movimentacao.dart';
+import '../models/registro_operacao.dart';
 
 /// Dados consolidados do resumo financeiro do sistema.
 class ResumoFinanceiro {
@@ -26,11 +28,26 @@ class ResumoFinanceiro {
 /// Serviço central responsável por gerenciar movimentações, filtros e cálculos.
 class GerenciadorFinanceiro {
   final List<Movimentacao> _movimentacoes = [];
+  final List<MetaFinanceira> _metas = [];
+  final List<RegistroOperacao> _historico = [];
   int _proximoId = 1;
+  int _proximoIdMeta = 1;
   bool _dadosDemonstrativosCarregados = false;
 
   /// Retorna uma lista imutável com todas as movimentações cadastradas.
   List<Movimentacao> get movimentacoes => List.unmodifiable(_movimentacoes);
+
+  /// Retorna uma lista imutável com todas as metas financeiras cadastradas.
+  List<MetaFinanceira> get metas => List.unmodifiable(_metas);
+
+  /// Retorna uma lista imutável com o histórico de operações da sessão.
+  List<RegistroOperacao> get historicoOperacoes =>
+      List.unmodifiable(_historico);
+
+  /// Registra um evento no histórico de operações.
+  void registrarOperacao(String acao, String detalhes) {
+    _historico.add(RegistroOperacao(acao: acao, detalhes: detalhes));
+  }
 
   /// Indica se os dados demonstrativos já foram carregados ao menos uma vez.
   bool get dadosDemonstrativosCarregados => _dadosDemonstrativosCarregados;
@@ -56,6 +73,10 @@ class GerenciadorFinanceiro {
     );
     _proximoId++;
     _movimentacoes.add(movimentacao);
+    registrarOperacao(
+      'CADASTRO',
+      'ID #${movimentacao.id} | ${movimentacao.tipo.rotulo}: ${movimentacao.descricao}',
+    );
     return movimentacao;
   }
 
@@ -88,9 +109,7 @@ class GerenciadorFinanceiro {
     final dataFim = DateTime(fim.year, fim.month, fim.day, 23, 59, 59, 999);
 
     if (dataFim.isBefore(dataInicio)) {
-      throw ArgumentError(
-        'A data final não pode ser anterior à data inicial.',
-      );
+      throw ArgumentError('A data final não pode ser anterior à data inicial.');
     }
 
     return _movimentacoes.where((mov) {
@@ -120,6 +139,7 @@ class GerenciadorFinanceiro {
     if (categoria != null) mov.categoria = categoria;
     if (data != null) mov.data = data;
 
+    registrarOperacao('EDICAO', 'ID #$id | ${mov.descricao} atualizada');
     return mov;
   }
 
@@ -131,7 +151,59 @@ class GerenciadorFinanceiro {
     if (indice == -1) {
       throw StateError('Movimentação com ID $id não encontrada.');
     }
-    return _movimentacoes.removeAt(indice);
+    final removida = _movimentacoes.removeAt(indice);
+    registrarOperacao('EXCLUSAO', 'ID #$id | ${removida.descricao} removida');
+    return removida;
+  }
+
+  /// Cadastra uma nova meta financeira (economia ou teto de categoria).
+  MetaFinanceira cadastrarMeta({
+    required String titulo,
+    required TipoMeta tipo,
+    required double valorAlvo,
+    double valorAtual = 0.0,
+    String? categoriaAlvo,
+  }) {
+    final meta = MetaFinanceira(
+      id: _proximoIdMeta,
+      titulo: titulo,
+      tipo: tipo,
+      valorAlvo: valorAlvo,
+      valorAtual: valorAtual,
+      categoriaAlvo: categoriaAlvo,
+    );
+    _proximoIdMeta++;
+    _metas.add(meta);
+    registrarOperacao('META_CRIADA', '${meta.titulo} (${meta.tipo.rotulo})');
+    return meta;
+  }
+
+  /// Atualiza o valor acumulado de uma meta de economia pelo seu [id].
+  MetaFinanceira atualizarProgressoMeta({
+    required int id,
+    required double novoValorAtual,
+  }) {
+    final meta = _metas.cast<MetaFinanceira?>().firstWhere(
+      (m) => m?.id == id,
+      orElse: () => null,
+    );
+    if (meta == null) {
+      throw StateError('Meta com ID $id não encontrada.');
+    }
+    meta.valorAtual = novoValorAtual;
+    registrarOperacao('META_ATUALIZADA', 'Meta #$id atualizada');
+    return meta;
+  }
+
+  /// Remove uma meta financeira pelo seu [id].
+  MetaFinanceira removerMeta(int id) {
+    final indice = _metas.indexWhere((m) => m.id == id);
+    if (indice == -1) {
+      throw StateError('Meta com ID $id não encontrada.');
+    }
+    final removida = _metas.removeAt(indice);
+    registrarOperacao('META_REMOVIDA', 'Meta #$id (${removida.titulo})');
+    return removida;
   }
 
   int _somarCentavosPorTipo(TipoMovimentacao tipo) {
@@ -145,10 +217,12 @@ class GerenciadorFinanceiro {
   }
 
   /// Soma total das receitas em reais.
-  double get totalReceitas => _somarCentavosPorTipo(TipoMovimentacao.receita) / 100.0;
+  double get totalReceitas =>
+      _somarCentavosPorTipo(TipoMovimentacao.receita) / 100.0;
 
   /// Soma total das despesas em reais.
-  double get totalDespesas => _somarCentavosPorTipo(TipoMovimentacao.despesa) / 100.0;
+  double get totalDespesas =>
+      _somarCentavosPorTipo(TipoMovimentacao.despesa) / 100.0;
 
   /// Saldo disponível (receitas - despesas), podendo ser negativo.
   double get saldoDisponivel {
@@ -245,70 +319,73 @@ class GerenciadorFinanceiro {
     }
 
     final agora = DateTime.now();
-    final registrosExemplo = <({
-      String descricao,
-      double valor,
-      TipoMovimentacao tipo,
-      String categoria,
-      int diasAtras,
-    })>[
-      (
-        descricao: 'Salário mensal',
-        valor: 3500.00,
-        tipo: TipoMovimentacao.receita,
-        categoria: 'Salário',
-        diasAtras: 10,
-      ),
-      (
-        descricao: 'Projeto freelance',
-        valor: 800.00,
-        tipo: TipoMovimentacao.receita,
-        categoria: 'Freelance',
-        diasAtras: 6,
-      ),
-      (
-        descricao: 'Venda de equipamentos',
-        valor: 450.00,
-        tipo: TipoMovimentacao.receita,
-        categoria: 'Vendas',
-        diasAtras: 3,
-      ),
-      (
-        descricao: 'Supermercado e feira',
-        valor: 650.00,
-        tipo: TipoMovimentacao.despesa,
-        categoria: 'Alimentação',
-        diasAtras: 8,
-      ),
-      (
-        descricao: 'Aluguel e condomínio',
-        valor: 1000.00,
-        tipo: TipoMovimentacao.despesa,
-        categoria: 'Moradia',
-        diasAtras: 9,
-      ),
-      (
-        descricao: 'Combustível e transporte',
-        valor: 300.00,
-        tipo: TipoMovimentacao.despesa,
-        categoria: 'Transporte',
-        diasAtras: 5,
-      ),
-      (
-        descricao: 'Curso de especialização',
-        valor: 200.00,
-        tipo: TipoMovimentacao.despesa,
-        categoria: 'Educação',
-        diasAtras: 4,
-      ),
-      (
-        descricao: 'Cinema e lazer',
-        valor: 150.00,
-        tipo: TipoMovimentacao.despesa,
-        categoria: 'Lazer',
-        diasAtras: 1,
-      ),
-    ];
+    final registrosExemplo =
+        <
+          ({
+            String descricao,
+            double valor,
+            TipoMovimentacao tipo,
+            String categoria,
+            int diasAtras,
+          })
+        >[
+          (
+            descricao: 'Salário mensal',
+            valor: 3500.00,
+            tipo: TipoMovimentacao.receita,
+            categoria: 'Salário',
+            diasAtras: 10,
+          ),
+          (
+            descricao: 'Projeto freelance',
+            valor: 800.00,
+            tipo: TipoMovimentacao.receita,
+            categoria: 'Freelance',
+            diasAtras: 6,
+          ),
+          (
+            descricao: 'Venda de equipamentos',
+            valor: 450.00,
+            tipo: TipoMovimentacao.receita,
+            categoria: 'Vendas',
+            diasAtras: 3,
+          ),
+          (
+            descricao: 'Supermercado e feira',
+            valor: 650.00,
+            tipo: TipoMovimentacao.despesa,
+            categoria: 'Alimentação',
+            diasAtras: 8,
+          ),
+          (
+            descricao: 'Aluguel e condomínio',
+            valor: 1000.00,
+            tipo: TipoMovimentacao.despesa,
+            categoria: 'Moradia',
+            diasAtras: 9,
+          ),
+          (
+            descricao: 'Combustível e transporte',
+            valor: 300.00,
+            tipo: TipoMovimentacao.despesa,
+            categoria: 'Transporte',
+            diasAtras: 5,
+          ),
+          (
+            descricao: 'Curso de especialização',
+            valor: 200.00,
+            tipo: TipoMovimentacao.despesa,
+            categoria: 'Educação',
+            diasAtras: 4,
+          ),
+          (
+            descricao: 'Cinema e lazer',
+            valor: 150.00,
+            tipo: TipoMovimentacao.despesa,
+            categoria: 'Lazer',
+            diasAtras: 1,
+          ),
+        ];
 
     for (final item in registrosExemplo) {
       cadastrarMovimentacao(

@@ -6,8 +6,10 @@ import '../utils/formatador_monetario.dart';
 /// Responsável por formatar e exibir listagens, resumos, gráficos em texto
 /// e análises financeiras inteligentes no terminal.
 class RelatorioFinanceiro {
-  static const String _linhaDupla = '================================================================================';
-  static const String _linhaSimples = '--------------------------------------------------------------------------------';
+  static const String _linhaDupla =
+      '================================================================================';
+  static const String _linhaSimples =
+      '--------------------------------------------------------------------------------';
 
   /// Exibe uma tabela formatada com as [movimentacoes] informadas.
   static void exibirTabelaMovimentacoes(
@@ -46,9 +48,11 @@ class RelatorioFinanceiro {
       final descTexto = _truncar(mov.descricao, 24).padRight(24);
       final tipoTexto = mov.tipo.rotulo.padRight(8);
       final catTexto = _truncar(mov.categoria, 14).padRight(14);
-      final valorTexto = FormatadorMonetario.formatarReais(mov.valor).padLeft(13);
+      final valorTexto = FormatadorMonetario.formatarReais(mov.valor)
+          .padLeft(13);
 
-      final linha = '$idTexto | $dataTexto | $descTexto | $tipoTexto | $catTexto | $valorTexto';
+      final linha =
+          '$idTexto | $dataTexto | $descTexto | $tipoTexto | $catTexto | $valorTexto';
       print(CoresTerminal.colorir(linha, corLinha));
     }
 
@@ -69,9 +73,24 @@ class RelatorioFinanceiro {
         : CoresTerminal.vermelhoDestaque;
 
     print('');
-    print(CoresTerminal.colorir('========================================', CoresTerminal.azulPrincipal));
-    print(CoresTerminal.colorir('       DETALHES DA MOVIMENTAÇÃO', CoresTerminal.azulDestaque));
-    print(CoresTerminal.colorir('========================================', CoresTerminal.azulPrincipal));
+    print(
+      CoresTerminal.colorir(
+        '========================================',
+        CoresTerminal.azulPrincipal,
+      ),
+    );
+    print(
+      CoresTerminal.colorir(
+        '       DETALHES DA MOVIMENTAÇÃO',
+        CoresTerminal.azulDestaque,
+      ),
+    );
+    print(
+      CoresTerminal.colorir(
+        '========================================',
+        CoresTerminal.azulPrincipal,
+      ),
+    );
     print('  ID:        #${mov.id}');
     print('  Tipo:      ${CoresTerminal.colorir(mov.tipo.rotulo, corTipo)}');
     print('  Descrição: ${mov.descricao}');
@@ -80,7 +99,12 @@ class RelatorioFinanceiro {
     print(
       '  Valor:     ${CoresTerminal.colorir(FormatadorMonetario.formatarReais(mov.valor), corTipo)}',
     );
-    print(CoresTerminal.colorir('========================================', CoresTerminal.azulPrincipal));
+    print(
+      CoresTerminal.colorir(
+        '========================================',
+        CoresTerminal.azulPrincipal,
+      ),
+    );
   }
 
   /// Exibe o painel de Resumo Financeiro a partir de um [ResumoFinanceiro].
@@ -90,9 +114,24 @@ class RelatorioFinanceiro {
         : CoresTerminal.vermelhoDestaque;
 
     print('');
-    print(CoresTerminal.colorir('========================================', CoresTerminal.azulPrincipal));
-    print(CoresTerminal.colorir('          RESUMO FINANCEIRO', CoresTerminal.azulDestaque));
-    print(CoresTerminal.colorir('========================================', CoresTerminal.azulPrincipal));
+    print(
+      CoresTerminal.colorir(
+        '========================================',
+        CoresTerminal.azulPrincipal,
+      ),
+    );
+    print(
+      CoresTerminal.colorir(
+        '          RESUMO FINANCEIRO',
+        CoresTerminal.azulDestaque,
+      ),
+    );
+    print(
+      CoresTerminal.colorir(
+        '========================================',
+        CoresTerminal.azulPrincipal,
+      ),
+    );
     print('');
     print(
       'Total de receitas:       '
@@ -102,12 +141,22 @@ class RelatorioFinanceiro {
       'Total de despesas:       '
       '${CoresTerminal.colorir(FormatadorMonetario.formatarReais(resumo.totalDespesas), CoresTerminal.vermelho)}',
     );
-    print(CoresTerminal.colorir('----------------------------------------', CoresTerminal.fraco));
+    print(
+      CoresTerminal.colorir(
+        '----------------------------------------',
+        CoresTerminal.fraco,
+      ),
+    );
     print(
       'SALDO DISPONÍVEL:        '
       '${CoresTerminal.colorir(FormatadorMonetario.formatarReais(resumo.saldoDisponivel), corSaldo)}',
     );
-    print(CoresTerminal.colorir('----------------------------------------', CoresTerminal.fraco));
+    print(
+      CoresTerminal.colorir(
+        '----------------------------------------',
+        CoresTerminal.fraco,
+      ),
+    );
     print('');
     print('Quantidade de registros: ${resumo.quantidadeMovimentacoes}');
     print(
@@ -128,7 +177,12 @@ class RelatorioFinanceiro {
       'Maior gasto (categoria): ${resumo.categoriaMaiorGasto ?? 'Nenhuma despesa'}',
     );
     print('');
-    print(CoresTerminal.colorir('========================================', CoresTerminal.azulPrincipal));
+    print(
+      CoresTerminal.colorir(
+        '========================================',
+        CoresTerminal.azulPrincipal,
+      ),
+    );
   }
 
   /// Exibe o relatório de gastos agrupados por categoria com barras proporcionais.
@@ -137,9 +191,24 @@ class RelatorioFinanceiro {
     final totalDespesas = gerenciador.totalDespesas;
 
     print('');
-    print(CoresTerminal.colorir('========================================================================', CoresTerminal.azulPrincipal));
-    print(CoresTerminal.colorir('                   RELATÓRIO DE GASTOS POR CATEGORIA', CoresTerminal.azulDestaque));
-    print(CoresTerminal.colorir('========================================================================', CoresTerminal.azulPrincipal));
+    print(
+      CoresTerminal.colorir(
+        '========================================================================',
+        CoresTerminal.azulPrincipal,
+      ),
+    );
+    print(
+      CoresTerminal.colorir(
+        '                   RELATÓRIO DE GASTOS POR CATEGORIA',
+        CoresTerminal.azulDestaque,
+      ),
+    );
+    print(
+      CoresTerminal.colorir(
+        '========================================================================',
+        CoresTerminal.azulPrincipal,
+      ),
+    );
 
     if (despesasPorCategoria.isEmpty) {
       print(
@@ -148,19 +217,31 @@ class RelatorioFinanceiro {
           CoresTerminal.amarelo,
         ),
       );
-      print(CoresTerminal.colorir('========================================================================', CoresTerminal.azulPrincipal));
+      print(
+        CoresTerminal.colorir(
+          '========================================================================',
+          CoresTerminal.azulPrincipal,
+        ),
+      );
       return;
     }
 
     const larguraBarra = 22;
     for (final entrada in despesasPorCategoria.entries) {
       final categoria = entrada.key.toUpperCase().padRight(15);
-      final valor = FormatadorMonetario.formatarReais(entrada.value).padLeft(13);
-      final percentual = totalDespesas > 0 ? (entrada.value / totalDespesas) * 100 : 0.0;
-      final percTexto = FormatadorMonetario.formatarPercentual(percentual).padLeft(6);
+      final valor = FormatadorMonetario.formatarReais(entrada.value)
+          .padLeft(13);
+      final percentual = totalDespesas > 0
+          ? (entrada.value / totalDespesas) * 100
+          : 0.0;
+      final percTexto = FormatadorMonetario.formatarPercentual(percentual)
+          .padLeft(6);
 
       final preenchidos = totalDespesas > 0
-          ? ((entrada.value / totalDespesas) * larguraBarra).round().clamp(1, larguraBarra)
+          ? ((entrada.value / totalDespesas) * larguraBarra).round().clamp(
+              1,
+              larguraBarra,
+            )
           : 0;
       final vazios = larguraBarra - preenchidos;
       final barra = '${'█' * preenchidos}${'░' * vazios}';
@@ -171,20 +252,45 @@ class RelatorioFinanceiro {
       );
     }
 
-    print(CoresTerminal.colorir('------------------------------------------------------------------------', CoresTerminal.fraco));
+    print(
+      CoresTerminal.colorir(
+        '------------------------------------------------------------------------',
+        CoresTerminal.fraco,
+      ),
+    );
     print(
       '${'TOTAL'.padRight(15)} '
       '${CoresTerminal.colorir(FormatadorMonetario.formatarReais(totalDespesas).padLeft(13), CoresTerminal.vermelhoDestaque)}',
     );
-    print(CoresTerminal.colorir('========================================================================', CoresTerminal.azulPrincipal));
+    print(
+      CoresTerminal.colorir(
+        '========================================================================',
+        CoresTerminal.azulPrincipal,
+      ),
+    );
   }
 
   /// Gera e exibe a análise financeira inteligente baseada exclusivamente nos dados atuais.
   static void exibirAnaliseInteligente(GerenciadorFinanceiro gerenciador) {
     print('');
-    print(CoresTerminal.colorir('================================================================', CoresTerminal.azulPrincipal));
-    print(CoresTerminal.colorir('                ANÁLISE FINANCEIRA INTELIGENTE', CoresTerminal.azulDestaque));
-    print(CoresTerminal.colorir('================================================================', CoresTerminal.azulPrincipal));
+    print(
+      CoresTerminal.colorir(
+        '================================================================',
+        CoresTerminal.azulPrincipal,
+      ),
+    );
+    print(
+      CoresTerminal.colorir(
+        '                ANÁLISE FINANCEIRA INTELIGENTE',
+        CoresTerminal.azulDestaque,
+      ),
+    );
+    print(
+      CoresTerminal.colorir(
+        '================================================================',
+        CoresTerminal.azulPrincipal,
+      ),
+    );
 
     if (gerenciador.quantidadeMovimentacoes == 0) {
       print(
@@ -199,7 +305,12 @@ class RelatorioFinanceiro {
           CoresTerminal.ciano,
         ),
       );
-      print(CoresTerminal.colorir('================================================================', CoresTerminal.azulPrincipal));
+      print(
+        CoresTerminal.colorir(
+          '================================================================',
+          CoresTerminal.azulPrincipal,
+        ),
+      );
       return;
     }
 
@@ -303,7 +414,12 @@ class RelatorioFinanceiro {
       );
     }
 
-    print(CoresTerminal.colorir('================================================================', CoresTerminal.azulPrincipal));
+    print(
+      CoresTerminal.colorir(
+        '================================================================',
+        CoresTerminal.azulPrincipal,
+      ),
+    );
   }
 
   static String _truncar(String texto, int limite) {

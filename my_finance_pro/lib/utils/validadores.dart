@@ -93,7 +93,9 @@ class Validadores {
     final texto = entrada?.trim() ?? '';
     final opcao = int.tryParse(texto);
     if (opcao == null || opcao < min || opcao > max) {
-      throw FormatException('Opção inválida. Escolha um número entre $min e $max.');
+      throw FormatException(
+        'Opção inválida. Escolha um número entre $min e $max.',
+      );
     }
     return opcao;
   }
