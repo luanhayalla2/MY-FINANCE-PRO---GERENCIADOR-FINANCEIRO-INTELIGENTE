@@ -75,6 +75,18 @@ Ao executar o sistema, o menu empresarial é apresentado com as opções abaixo:
 
 ---
 
+## 📸 Demonstração no Terminal
+
+### Inicialização Cinematográfica, Relógio Digital Animado e Menu Principal
+
+![Inicialização, Relógio Digital Animado e Menu Principal do MY FINANCE PRO](docs/screenshots/terminal-inicializacao-relogio.jpg)
+
+### Dashboard Executivo (`VISÃO GERAL`) e Assistente `MY FINANCE AI`
+
+![Dashboard Executivo e Assistente MY FINANCE AI no Terminal](docs/screenshots/terminal-dashboard-ai.jpg)
+
+---
+
 ## 🛠️ Tecnologias Utilizadas
 
 - **Dart SDK** (`^3.14.1`)
