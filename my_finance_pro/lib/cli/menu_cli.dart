@@ -9,80 +9,96 @@ import '../services/gerenciador_financeiro.dart';
 import '../utils/animacoes_terminal.dart';
 import '../utils/cores_terminal.dart';
 import '../utils/formatador_monetario.dart';
+import '../utils/relogio_animado_terminal.dart';
 import '../utils/validadores.dart';
 
-/// Interface de linha de comando (CLI) interativa do MY FINANCE PRO.
+/// Interface de linha de comando (CLI) Enterprise Premium do MY FINANCE PRO.
 class MenuCli {
   final GerenciadorFinanceiro _gerenciador;
 
   MenuCli(this._gerenciador);
 
-  /// Inicia o sistema com tela animada de abertura e mantém o menu em execução.
+  /// Inicia o sistema com inicialização cinematográfica e mantém o menu em execução.
   Future<void> iniciar() async {
     await AnimacoesTerminal.iniciarSistema();
+    await RelogioAnimadoTerminal.iniciarRelogio(ciclos: 6);
 
-    var executando = true;
-    while (executando) {
-      _exibirMenuPrincipal();
-      final entrada = stdin.readLineSync();
-      if (entrada == null) {
-        break;
-      }
-
-      try {
-        final opcao = Validadores.validarOpcaoMenu(entrada, 0, 16);
-        switch (opcao) {
-          case 1:
-            await _fluxoCadastrar();
-          case 2:
-            await _fluxoListar();
-          case 3:
-            await _fluxoConsultarPorId();
-          case 4:
-            await _fluxoFiltrar();
-          case 5:
-            await _fluxoEditar();
-          case 6:
-            await _fluxoExcluir();
-          case 7:
-            await _fluxoResumoFinanceiro();
-          case 8:
-            await _fluxoRelatorioCategorias();
-          case 9:
-            await _fluxoAnaliseInteligente();
-          case 10:
-            await _fluxoCarregarDadosDemonstrativos();
-          case 11:
-            await DashboardExecutivo.exibirDashboard(_gerenciador);
-          case 12:
-            await DashboardExecutivo.exibirMyFinanceAi(_gerenciador);
-          case 13:
-            await _fluxoMetas();
-          case 14:
-            await DashboardExecutivo.exibirComparacaoMensal(_gerenciador);
-          case 15:
-            await _fluxoHistoricoEExportacao();
-          case 16:
-            await _fluxoConfiguracoesVisuais();
-          case 0:
-            executando = false;
-            await AnimacoesTerminal.encerrarSistema();
+    try {
+      var executando = true;
+      while (executando) {
+        _exibirMenuPrincipal();
+        final entrada = stdin.readLineSync();
+        if (entrada == null) {
+          break;
         }
-      } on FormatException catch (e) {
-        await AnimacoesTerminal.mostrarErro(e.message);
-      } catch (e) {
-        await AnimacoesTerminal.mostrarErro('Erro inesperado: $e');
-      }
 
-      if (executando) {
-        _pausar();
+        try {
+          final opcao = Validadores.validarOpcaoMenu(entrada, 0, 17);
+          switch (opcao) {
+            case 1:
+              await AnimacoesTerminal.transicaoTela('DASHBOARD EXECUTIVO');
+              await DashboardExecutivo.exibirDashboard(_gerenciador);
+            case 2:
+              await _fluxoCadastrar();
+            case 3:
+              await _fluxoListar();
+            case 4:
+              await _fluxoConsultarPorId();
+            case 5:
+              await _fluxoFiltrar();
+            case 6:
+              await _fluxoEditar();
+            case 7:
+              await _fluxoExcluir();
+            case 8:
+              await _fluxoResumoFinanceiro();
+            case 9:
+              await _fluxoRelatoriosAvancados();
+            case 10:
+              await DashboardExecutivo.exibirMyFinanceAi(_gerenciador);
+            case 11:
+              await _fluxoMetasECofre();
+            case 12:
+              await _fluxoRadarFinanceiro();
+            case 13:
+              DashboardExecutivo.exibirHistoricoOperacoes(_gerenciador);
+            case 14:
+              await _fluxoExportarRelatorios();
+            case 15:
+              await _fluxoConfiguracoes();
+            case 16:
+              await _fluxoCarregarDadosDemonstrativos();
+            case 17:
+              await RelogioAnimadoTerminal.iniciarRelogio(ciclos: 12);
+            case 0:
+              executando = false;
+              RelogioAnimadoTerminal.pararRelogio();
+              await AnimacoesTerminal.encerrarSistema();
+          }
+        } on FormatException catch (e) {
+          await AnimacoesTerminal.mostrarErro(e.message);
+        } catch (e) {
+          await AnimacoesTerminal.mostrarErro('Erro inesperado: $e');
+        }
+
+        if (executando) {
+          _pausar();
+        }
       }
+    } finally {
+      RelogioAnimadoTerminal.pararRelogio();
     }
   }
 
   void _exibirMenuPrincipal() {
     print('');
-    print(CoresTerminal.colorir('MY FINANCE PRO', CoresTerminal.destaque));
+    RelogioAnimadoTerminal.exibirCabecalhoRelogio();
+    print(
+      CoresTerminal.colorir(
+        'MY FINANCE PRO — ENTERPRISE PREMIUM',
+        CoresTerminal.destaque,
+      ),
+    );
     print(
       CoresTerminal.colorir(
         'Controle inteligente. Futuro financeiro melhor.',
@@ -97,28 +113,24 @@ class MenuCli {
     );
     print('Bem-vindo ao seu Gerenciador Financeiro!');
     print('');
-    print('Controle suas receitas, despesas e seu futuro.');
-    print('');
-    print('1. Cadastrar movimentação');
-    print('2. Listar movimentações');
-    print('3. Consultar movimentação por ID');
-    print('4. Filtrar movimentações');
-    print('5. Editar movimentação');
-    print('6. Excluir movimentação');
-    print('7. Resumo financeiro');
-    print('8. Relatórios por categoria');
-    print('9. Análise financeira inteligente');
-    print('10. Carregar dados demonstrativos');
-    print(
-      CoresTerminal.colorir('--- RECURSOS ENTERPRISE ---', CoresTerminal.info),
-    );
-    print('11. Dashboard executivo');
-    print('12. Assistente MY FINANCE AI & Conquistas');
-    print('13. Metas financeiras & Alertas');
-    print('14. Comparação mensal');
-    print('15. Histórico de operações & Exportar relatório');
-    print('16. Configurações visuais (Tema e Animações)');
-    print('0. Sair');
+    print('1.  Dashboard executivo');
+    print('2.  Cadastrar movimentação');
+    print('3.  Listar movimentações');
+    print('4.  Consultar por ID');
+    print('5.  Filtrar movimentações');
+    print('6.  Editar movimentação');
+    print('7.  Excluir movimentação');
+    print('8.  Resumo financeiro');
+    print('9.  Relatórios avançados');
+    print('10. MY FINANCE AI');
+    print('11. Metas financeiras & Cofre');
+    print('12. Radar financeiro');
+    print('13. Histórico de atividades');
+    print('14. Exportar relatórios');
+    print('15. Configurações & Modo Apresentação');
+    print('16. Carregar dados demonstrativos');
+    print('17. Relógio digital em tempo real');
+    print('0.  Encerrar sistema');
     print('');
     print(
       CoresTerminal.colorir(
@@ -132,27 +144,25 @@ class MenuCli {
   }
 
   Future<void> _fluxoCadastrar() async {
-    print('');
-    print(
-      CoresTerminal.colorir(
-        '--- CADASTRAR MOVIMENTAÇÃO ---',
-        CoresTerminal.destaque,
-      ),
-    );
+    await AnimacoesTerminal.transicaoTela('CADASTRAR MOVIMENTAÇÃO');
 
     final tipo = _solicitarTipo();
     final descricao = _solicitarTexto('Descrição: ', 'Descrição');
     final valor = _solicitarValor('Valor (ex: 150,50): ');
     final categoria = _solicitarCategoria(tipo);
+    final recorrente = _solicitarConfirmacao(
+      'Esta movimentação é recorrente? (S/N): ',
+    );
 
     print('');
     print(
       CoresTerminal.colorir('Resumo do cadastro:', CoresTerminal.cianoDestaque),
     );
-    print('  Tipo:      ${tipo.rotulo}');
-    print('  Descrição: $descricao');
-    print('  Valor:     ${FormatadorMonetario.formatarReais(valor)}');
-    print('  Categoria: $categoria');
+    print('  Tipo:       ${tipo.rotulo}');
+    print('  Descrição:  $descricao');
+    print('  Valor:      ${FormatadorMonetario.formatarReais(valor)}');
+    print('  Categoria:  $categoria');
+    print('  Recorrente: ${recorrente ? "Sim" : "Não"}');
 
     if (!_solicitarConfirmacao('Confirmar cadastro? (S/N): ')) {
       await AnimacoesTerminal.mostrarAviso('Cadastro cancelado pelo usuário.');
@@ -166,6 +176,7 @@ class MenuCli {
         valor: valor,
         tipo: tipo,
         categoria: categoria,
+        recorrente: recorrente,
       ),
     );
 
@@ -187,10 +198,7 @@ class MenuCli {
   }
 
   Future<void> _fluxoConsultarPorId() async {
-    print('');
-    print(
-      CoresTerminal.colorir('--- CONSULTAR POR ID ---', CoresTerminal.destaque),
-    );
+    await AnimacoesTerminal.transicaoTela('CONSULTAR POR ID');
     final id = _solicitarId('Informe o ID da movimentação: ');
     final mov = await AnimacoesTerminal.mostrarCarregamento(
       'Localizando registro #$id',
@@ -209,13 +217,7 @@ class MenuCli {
   }
 
   Future<void> _fluxoFiltrar() async {
-    print('');
-    print(
-      CoresTerminal.colorir(
-        '--- FILTRAR MOVIMENTAÇÕES ---',
-        CoresTerminal.destaque,
-      ),
-    );
+    await AnimacoesTerminal.transicaoTela('FILTRAR MOVIMENTAÇÕES');
     print('1. Somente Receitas');
     print('2. Somente Despesas');
     print('3. Por Categoria');
@@ -284,13 +286,7 @@ class MenuCli {
   }
 
   Future<void> _fluxoEditar() async {
-    print('');
-    print(
-      CoresTerminal.colorir(
-        '--- EDITAR MOVIMENTAÇÃO ---',
-        CoresTerminal.destaque,
-      ),
-    );
+    await AnimacoesTerminal.transicaoTela('EDITAR MOVIMENTAÇÃO');
     final id = _solicitarId('Informe o ID da movimentação que deseja editar: ');
     final mov = _gerenciador.buscarPorId(id);
 
@@ -310,17 +306,18 @@ class MenuCli {
       print('3. Valor');
       print('4. Categoria');
       print('5. Data');
+      print('6. Recorrência (${mov.recorrente ? "Sim" : "Não"})');
       print('0. Concluir edição');
       stdout.write('Escolha uma opção: ');
 
       try {
-        final opcao = Validadores.validarOpcaoMenu(stdin.readLineSync(), 0, 5);
+        final opcao = Validadores.validarOpcaoMenu(stdin.readLineSync(), 0, 6);
         switch (opcao) {
           case 0:
             editando = false;
             await AnimacoesTerminal.mostrarCarregamento<void>(
               'Recalculando indicadores financeiros',
-              duracaoMinima: const Duration(milliseconds: 280),
+              duracaoMinima: const Duration(milliseconds: 240),
             );
             await AnimacoesTerminal.mostrarSucesso(
               'Edição da movimentação #$id concluída. Indicadores atualizados.',
@@ -345,6 +342,12 @@ class MenuCli {
             final novaData = _solicitarData('Nova data (dd/mm/aaaa): ');
             _gerenciador.editarMovimentacao(id: id, data: novaData);
             await AnimacoesTerminal.mostrarSucesso('Data atualizada.');
+          case 6:
+            final novaRec = !mov.recorrente;
+            _gerenciador.editarMovimentacao(id: id, recorrente: novaRec);
+            await AnimacoesTerminal.mostrarSucesso(
+              'Recorrência alterada para ${novaRec ? "Sim" : "Não"}.',
+            );
         }
       } on FormatException catch (e) {
         await AnimacoesTerminal.mostrarErro(e.message);
@@ -356,13 +359,7 @@ class MenuCli {
   }
 
   Future<void> _fluxoExcluir() async {
-    print('');
-    print(
-      CoresTerminal.colorir(
-        '--- EXCLUIR MOVIMENTAÇÃO ---',
-        CoresTerminal.destaque,
-      ),
-    );
+    await AnimacoesTerminal.transicaoTela('EXCLUIR MOVIMENTAÇÃO');
     final id = _solicitarId(
       'Informe o ID da movimentação que deseja excluir: ',
     );
@@ -398,44 +395,299 @@ class MenuCli {
   }
 
   Future<void> _fluxoResumoFinanceiro() async {
-    print('');
+    await AnimacoesTerminal.transicaoTela('RESUMO FINANCEIRO');
     final resumo = await AnimacoesTerminal.mostrarCarregamento(
       'Calculando seu resumo financeiro',
       tarefa: () => _gerenciador.gerarResumoAssincrono(
-        atraso: const Duration(milliseconds: 300),
+        atraso: const Duration(milliseconds: 260),
       ),
     );
     await AnimacoesTerminal.mostrarBarraProgresso(
       'Consolidando receitas, despesas e saldo',
-      duracaoTotal: const Duration(milliseconds: 280),
+      duracaoTotal: const Duration(milliseconds: 240),
     );
     RelatorioFinanceiro.exibirResumoFinanceiro(resumo);
   }
 
-  Future<void> _fluxoRelatorioCategorias() async {
-    print('');
-    await AnimacoesTerminal.mostrarCarregamento<void>(
-      'Agrupando categorias e ordenando resultados',
-      duracaoMinima: const Duration(milliseconds: 300),
-    );
-    RelatorioFinanceiro.exibirRelatorioCategorias(_gerenciador);
+  Future<void> _fluxoRelatoriosAvancados() async {
+    await AnimacoesTerminal.transicaoTela('RELATÓRIOS AVANÇADOS');
+    print('1. Relatório de receitas');
+    print('2. Relatório de despesas');
+    print('3. Relatório por categoria (gráfico em barras)');
+    print('4. Relatório mensal e comparação entre períodos');
+    print('0. Voltar');
+    stdout.write('Escolha uma opção: ');
+
+    final opcao = Validadores.validarOpcaoMenu(stdin.readLineSync(), 0, 4);
+    switch (opcao) {
+      case 0:
+        return;
+      case 1:
+        final receitas = await AnimacoesTerminal.mostrarCarregamento(
+          'Gerando relatório de receitas',
+          duracaoMinima: const Duration(milliseconds: 220),
+          tarefa: () async =>
+              _gerenciador.filtrarPorTipo(TipoMovimentacao.receita),
+        );
+        RelatorioFinanceiro.exibirTabelaMovimentacoes(
+          receitas,
+          titulo: 'RELATÓRIO DE RECEITAS',
+        );
+      case 2:
+        final despesas = await AnimacoesTerminal.mostrarCarregamento(
+          'Gerando relatório de despesas',
+          duracaoMinima: const Duration(milliseconds: 220),
+          tarefa: () async =>
+              _gerenciador.filtrarPorTipo(TipoMovimentacao.despesa),
+        );
+        RelatorioFinanceiro.exibirTabelaMovimentacoes(
+          despesas,
+          titulo: 'RELATÓRIO DE DESPESAS',
+        );
+      case 3:
+        await AnimacoesTerminal.mostrarCarregamento<void>(
+          'Agrupando categorias e ordenando resultados',
+          duracaoMinima: const Duration(milliseconds: 240),
+        );
+        RelatorioFinanceiro.exibirRelatorioCategorias(_gerenciador);
+      case 4:
+        await DashboardExecutivo.exibirComparacaoMensal(_gerenciador);
+    }
   }
 
-  Future<void> _fluxoAnaliseInteligente() async {
-    await AnimacoesTerminal.animarAnaliseFinanceira(
-      totalRegistros: _gerenciador.quantidadeMovimentacoes,
+  Future<void> _fluxoMetasECofre() async {
+    var gerenciando = true;
+    while (gerenciando) {
+      DashboardExecutivo.exibirMetas(_gerenciador);
+      print('1. Criar meta de economia');
+      print('2. Criar teto de gastos por categoria');
+      print('3. Registrar contribuição em meta de economia');
+      print('4. Remover meta');
+      print('5. Depositar no Cofre de Economia');
+      print('6. Resgatar do Cofre de Economia');
+      print('0. Voltar ao menu principal');
+      stdout.write('Escolha uma opção: ');
+
+      final opcao = Validadores.validarOpcaoMenu(stdin.readLineSync(), 0, 6);
+      switch (opcao) {
+        case 0:
+          gerenciando = false;
+        case 1:
+          final titulo = _solicitarTexto('Título da meta: ', 'Título');
+          final alvo = _solicitarValor('Valor desejado (ex: 5000,00): ');
+          stdout.write('Valor inicial já economizado (ENTER para R\$ 0,00): ');
+          final entradaInicial = (stdin.readLineSync() ?? '').trim();
+          final atual = entradaInicial.isEmpty
+              ? 0.0
+              : Validadores.validarValorMonetario(entradaInicial);
+          _gerenciador.cadastrarMeta(
+            titulo: titulo,
+            tipo: TipoMeta.economia,
+            valorAlvo: alvo,
+            valorAtual: atual,
+          );
+          await AnimacoesTerminal.mostrarSucesso('Meta de economia criada!');
+        case 2:
+          final titulo = _solicitarTexto('Título do teto/alerta: ', 'Título');
+          final categoria = _solicitarCategoria(TipoMovimentacao.despesa);
+          final limite = _solicitarValor('Valor máximo (ex: 800,00): ');
+          _gerenciador.cadastrarMeta(
+            titulo: titulo,
+            tipo: TipoMeta.limiteCategoria,
+            valorAlvo: limite,
+            categoriaAlvo: categoria,
+          );
+          await AnimacoesTerminal.mostrarSucesso(
+            'Teto de gastos para $categoria configurado!',
+          );
+        case 3:
+          final id = _solicitarId('ID da meta de economia: ');
+          final valor = _solicitarValor('Valor da contribuição: ');
+          _gerenciador.contribuirParaMeta(id: id, valorContribuicao: valor);
+          await AnimacoesTerminal.mostrarSucesso(
+            'Contribuição registrada com sucesso!',
+          );
+        case 4:
+          final id = _solicitarId('ID da meta para remover: ');
+          _gerenciador.removerMeta(id);
+          await AnimacoesTerminal.mostrarSucesso('Meta #$id removida!');
+        case 5:
+          final valor = _solicitarValor('Valor para depositar no cofre: ');
+          _gerenciador.depositarNoCofre(valor);
+          await AnimacoesTerminal.mostrarSucesso(
+            'Depósito realizado! Saldo do cofre: '
+            '${FormatadorMonetario.formatarReais(_gerenciador.saldoCofre)}',
+          );
+        case 6:
+          final valor = _solicitarValor('Valor para resgatar do cofre: ');
+          _gerenciador.resgatarDoCofre(valor);
+          await AnimacoesTerminal.mostrarSucesso(
+            'Resgate realizado! Saldo do cofre: '
+            '${FormatadorMonetario.formatarReais(_gerenciador.saldoCofre)}',
+          );
+      }
+    }
+  }
+
+  Future<void> _fluxoRadarFinanceiro() async {
+    await DashboardExecutivo.exibirRadarFinanceiro(_gerenciador);
+    print('');
+    print('1. Definir limite global de despesas');
+    print('2. Remover limite global de despesas');
+    print('0. Voltar');
+    stdout.write('Escolha uma opção: ');
+
+    final opcao = Validadores.validarOpcaoMenu(stdin.readLineSync(), 0, 2);
+    switch (opcao) {
+      case 0:
+        return;
+      case 1:
+        final limite = _solicitarValor('Novo limite global de despesas: ');
+        _gerenciador.definirLimiteDespesasGlobal(limite);
+        await AnimacoesTerminal.mostrarSucesso(
+          'Limite global configurado para '
+          '${FormatadorMonetario.formatarReais(limite)}.',
+        );
+      case 2:
+        _gerenciador.definirLimiteDespesasGlobal(null);
+        await AnimacoesTerminal.mostrarSucesso(
+          'Limite global de despesas removido.',
+        );
+    }
+  }
+
+  Future<void> _fluxoExportarRelatorios() async {
+    await AnimacoesTerminal.transicaoTela('EXPORTAR RELATÓRIOS');
+    print('1. Exportar relatório executivo completo (.TXT)');
+    print('2. Exportar movimentações (.CSV)');
+    print('0. Voltar');
+    stdout.write('Escolha uma opção: ');
+
+    final opcao = Validadores.validarOpcaoMenu(stdin.readLineSync(), 0, 2);
+    switch (opcao) {
+      case 0:
+        return;
+      case 1:
+        final caminho = await AnimacoesTerminal.mostrarCarregamento(
+          'Gerando relatório executivo TXT',
+          tarefa: () => ExportadorRelatorio.exportar(
+            gerenciador: _gerenciador,
+            formato: 'txt',
+          ),
+        );
+        await AnimacoesTerminal.mostrarSucesso(
+          'Relatório TXT exportado para: $caminho',
+        );
+      case 2:
+        final caminho = await AnimacoesTerminal.mostrarCarregamento(
+          'Exportando movimentações CSV',
+          tarefa: () => ExportadorRelatorio.exportar(
+            gerenciador: _gerenciador,
+            formato: 'csv',
+          ),
+        );
+        await AnimacoesTerminal.mostrarSucesso(
+          'Arquivo CSV exportado para: $caminho',
+        );
+    }
+  }
+
+  Future<void> _fluxoConfiguracoes() async {
+    await AnimacoesTerminal.transicaoTela('CONFIGURAÇÕES & MODO APRESENTAÇÃO');
+    print('Tema atual:    ${CoresTerminal.temaAtual.nome}');
+    print(
+      'Animações:     ${AnimacoesTerminal.animacoesAtivas ? "Ativadas" : "Desativadas"}',
     );
-    RelatorioFinanceiro.exibirAnaliseInteligente(_gerenciador);
+    print(
+      'Relógio anim.: ${RelogioAnimadoTerminal.animacoesAtivas ? "Ativado" : "Estático"}',
+    );
+    print(
+      'Cores ANSI:    ${CoresTerminal.coresAtivas ? "Ativadas" : "Desativadas"}',
+    );
+    print(
+      'Modo compacto: ${CoresTerminal.modoCompacto ? "Ativado" : "Desativado"}',
+    );
+    print('');
+    print('1. Tema Corporativo Azul (Padrão)');
+    print('2. Tema Esmeralda Executivo');
+    print('3. Tema Alto Contraste');
+    print('4. Alternar animações (Ativar/Desativar)');
+    print('5. Alternar cores ANSI (Ativar/Desativar)');
+    print('6. Alternar modo compacto (Ativar/Desativar)');
+    print('7. Iniciar Modo Apresentação (vitrine guiada)');
+    print('8. Alternar animação do relógio (Tempo Real / Estático)');
+    print('9. Exibir Relógio Digital em Tempo Real');
+    print('0. Voltar');
+    stdout.write('Escolha uma opção: ');
+
+    final opcao = Validadores.validarOpcaoMenu(stdin.readLineSync(), 0, 9);
+    switch (opcao) {
+      case 0:
+        return;
+      case 1:
+        CoresTerminal.definirTema(TemaVisual.corporativoAzul);
+        await AnimacoesTerminal.mostrarSucesso(
+          'Tema alterado para Corporativo Azul.',
+        );
+      case 2:
+        CoresTerminal.definirTema(TemaVisual.esmeraldaExecutivo);
+        await AnimacoesTerminal.mostrarSucesso(
+          'Tema alterado para Esmeralda Executivo.',
+        );
+      case 3:
+        CoresTerminal.definirTema(TemaVisual.altoContraste);
+        await AnimacoesTerminal.mostrarSucesso(
+          'Tema alterado para Alto Contraste.',
+        );
+      case 4:
+        final novo = !AnimacoesTerminal.animacoesAtivas;
+        AnimacoesTerminal.definirAnimacoesAtivas(novo);
+        await AnimacoesTerminal.mostrarSucesso(
+          'Animações ${novo ? "ativadas" : "desativadas"}.',
+        );
+      case 5:
+        final novo = !CoresTerminal.coresAtivas;
+        CoresTerminal.definirCoresAtivas(novo);
+        await AnimacoesTerminal.mostrarSucesso(
+          'Cores ANSI ${novo ? "ativadas" : "desativadas"}.',
+        );
+      case 6:
+        final novo = !CoresTerminal.modoCompacto;
+        CoresTerminal.definirModoCompacto(novo);
+        await AnimacoesTerminal.mostrarSucesso(
+          'Modo compacto ${novo ? "ativado" : "desativado"}.',
+        );
+      case 7:
+        await _executarModoApresentacao();
+      case 8:
+        final novo = !RelogioAnimadoTerminal.animacoesAtivas;
+        RelogioAnimadoTerminal.definirAnimacoesAtivas(novo);
+        await AnimacoesTerminal.mostrarSucesso(
+          'Animação do relógio ${novo ? "ativada" : "desativada (estático)"}.',
+        );
+      case 9:
+        await RelogioAnimadoTerminal.iniciarRelogio(ciclos: 6);
+    }
+  }
+
+  Future<void> _executarModoApresentacao() async {
+    await AnimacoesTerminal.transicaoTela('MODO APRESENTAÇÃO');
+    if (_gerenciador.quantidadeMovimentacoes == 0 &&
+        !_gerenciador.dadosDemonstrativosCarregados) {
+      _gerenciador.carregarDadosDemonstrativos();
+      await AnimacoesTerminal.mostrarSucesso(
+        'Dados demonstrativos carregados para a apresentação.',
+      );
+    }
+
+    await DashboardExecutivo.exibirDashboard(_gerenciador);
+    RelatorioFinanceiro.exibirRelatorioCategorias(_gerenciador);
+    await DashboardExecutivo.exibirMyFinanceAi(_gerenciador);
+    await DashboardExecutivo.exibirRadarFinanceiro(_gerenciador);
   }
 
   Future<void> _fluxoCarregarDadosDemonstrativos() async {
-    print('');
-    print(
-      CoresTerminal.colorir(
-        '--- CARREGAR DADOS DEMONSTRATIVOS ---',
-        CoresTerminal.destaque,
-      ),
-    );
+    await AnimacoesTerminal.transicaoTela('CARREGAR DADOS DEMONSTRATIVOS');
 
     if (_gerenciador.dadosDemonstrativosCarregados) {
       await AnimacoesTerminal.mostrarAviso(
@@ -465,160 +717,6 @@ class MenuCli {
     await AnimacoesTerminal.mostrarSucesso(
       '$quantidade movimentações demonstrativas carregadas com sucesso!',
     );
-  }
-
-  Future<void> _fluxoMetas() async {
-    var gerenciandoMetas = true;
-    while (gerenciandoMetas) {
-      DashboardExecutivo.exibirMetas(_gerenciador);
-      print('1. Criar meta de economia');
-      print('2. Criar teto de gastos por categoria');
-      print('3. Atualizar progresso de meta de economia');
-      print('4. Remover meta');
-      print('0. Voltar ao menu principal');
-      stdout.write('Escolha uma opção: ');
-
-      final opcao = Validadores.validarOpcaoMenu(stdin.readLineSync(), 0, 4);
-      switch (opcao) {
-        case 0:
-          gerenciandoMetas = false;
-        case 1:
-          final titulo = _solicitarTexto('Título da meta: ', 'Título');
-          final alvo = _solicitarValor('Valor alvo (ex: 5000,00): ');
-          stdout.write('Valor inicial já economizado (ENTER para R\$ 0,00): ');
-          final entradaInicial = (stdin.readLineSync() ?? '').trim();
-          final atual = entradaInicial.isEmpty
-              ? 0.0
-              : Validadores.validarValorMonetario(entradaInicial);
-          _gerenciador.cadastrarMeta(
-            titulo: titulo,
-            tipo: TipoMeta.economia,
-            valorAlvo: alvo,
-            valorAtual: atual,
-          );
-          await AnimacoesTerminal.mostrarSucesso('Meta de economia criada!');
-        case 2:
-          final titulo = _solicitarTexto('Título do alerta/teto: ', 'Título');
-          final categoria = _solicitarCategoria(TipoMovimentacao.despesa);
-          final limite = _solicitarValor('Valor máximo mensal (ex: 800,00): ');
-          _gerenciador.cadastrarMeta(
-            titulo: titulo,
-            tipo: TipoMeta.limiteCategoria,
-            valorAlvo: limite,
-            categoriaAlvo: categoria,
-          );
-          await AnimacoesTerminal.mostrarSucesso(
-            'Teto de gastos para $categoria configurado!',
-          );
-        case 3:
-          final id = _solicitarId('ID da meta para atualizar: ');
-          final novoValor = _solicitarValor('Novo valor acumulado: ');
-          _gerenciador.atualizarProgressoMeta(
-            id: id,
-            novoValorAtual: novoValor,
-          );
-          await AnimacoesTerminal.mostrarSucesso(
-            'Progresso da meta atualizado!',
-          );
-        case 4:
-          final id = _solicitarId('ID da meta para remover: ');
-          _gerenciador.removerMeta(id);
-          await AnimacoesTerminal.mostrarSucesso('Meta #$id removida!');
-      }
-    }
-  }
-
-  Future<void> _fluxoHistoricoEExportacao() async {
-    print('');
-    print(
-      CoresTerminal.colorir(
-        '--- HISTÓRICO & EXPORTAÇÃO ---',
-        CoresTerminal.destaque,
-      ),
-    );
-    print('1. Visualizar histórico de operações da sessão');
-    print('2. Exportar relatório completo (.TXT)');
-    print('3. Exportar movimentações (.CSV)');
-    print('0. Voltar');
-    stdout.write('Escolha uma opção: ');
-
-    final opcao = Validadores.validarOpcaoMenu(stdin.readLineSync(), 0, 3);
-    switch (opcao) {
-      case 0:
-        return;
-      case 1:
-        DashboardExecutivo.exibirHistoricoOperacoes(_gerenciador);
-      case 2:
-        final caminho = await AnimacoesTerminal.mostrarCarregamento(
-          'Gerando relatório executivo TXT',
-          tarefa: () => ExportadorRelatorio.exportar(
-            gerenciador: _gerenciador,
-            formato: 'txt',
-          ),
-        );
-        await AnimacoesTerminal.mostrarSucesso(
-          'Relatório TXT exportado para: $caminho',
-        );
-      case 3:
-        final caminho = await AnimacoesTerminal.mostrarCarregamento(
-          'Exportando movimentações CSV',
-          tarefa: () => ExportadorRelatorio.exportar(
-            gerenciador: _gerenciador,
-            formato: 'csv',
-          ),
-        );
-        await AnimacoesTerminal.mostrarSucesso(
-          'Arquivo CSV exportado para: $caminho',
-        );
-    }
-  }
-
-  Future<void> _fluxoConfiguracoesVisuais() async {
-    print('');
-    print(
-      CoresTerminal.colorir(
-        '--- CONFIGURAÇÕES VISUAIS ---',
-        CoresTerminal.destaque,
-      ),
-    );
-    print('Tema atual: ${CoresTerminal.temaAtual.nome}');
-    print(
-      'Animações:  ${AnimacoesTerminal.animacoesAtivas ? "Ativadas" : "Desativadas"}',
-    );
-    print('');
-    print('1. Tema Corporativo Azul (Padrão)');
-    print('2. Tema Esmeralda Executivo');
-    print('3. Tema Alto Contraste');
-    print('4. Alternar animações (Ativar/Desativar)');
-    print('0. Voltar');
-    stdout.write('Escolha uma opção: ');
-
-    final opcao = Validadores.validarOpcaoMenu(stdin.readLineSync(), 0, 4);
-    switch (opcao) {
-      case 0:
-        return;
-      case 1:
-        CoresTerminal.definirTema(TemaVisual.corporativoAzul);
-        await AnimacoesTerminal.mostrarSucesso(
-          'Tema alterado para Corporativo Azul.',
-        );
-      case 2:
-        CoresTerminal.definirTema(TemaVisual.esmeraldaExecutivo);
-        await AnimacoesTerminal.mostrarSucesso(
-          'Tema alterado para Esmeralda Executivo.',
-        );
-      case 3:
-        CoresTerminal.definirTema(TemaVisual.altoContraste);
-        await AnimacoesTerminal.mostrarSucesso(
-          'Tema alterado para Alto Contraste.',
-        );
-      case 4:
-        final novoEstado = !AnimacoesTerminal.animacoesAtivas;
-        AnimacoesTerminal.definirAnimacoesAtivas(novoEstado);
-        await AnimacoesTerminal.mostrarSucesso(
-          'Animações ${novoEstado ? "ativadas" : "desativadas"}.',
-        );
-    }
   }
 
   TipoMovimentacao _solicitarTipo() {

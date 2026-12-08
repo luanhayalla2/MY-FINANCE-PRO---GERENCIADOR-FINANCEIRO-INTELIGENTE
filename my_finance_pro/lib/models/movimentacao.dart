@@ -24,6 +24,9 @@ class Movimentacao {
   /// Data de registro da movimentação.
   DateTime data;
 
+  /// Indica se a movimentação é recorrente (ex: assinatura, aluguel, salário fixo).
+  bool recorrente;
+
   /// Cria uma nova [Movimentacao] validando seus campos obrigatórios.
   Movimentacao({
     required int id,
@@ -32,6 +35,7 @@ class Movimentacao {
     required this.tipo,
     required String categoria,
     DateTime? data,
+    this.recorrente = false,
   }) : _id = id,
        _descricao = _validarTexto(descricao, 'Descrição'),
        _valorEmCentavos = _converterParaCentavos(valor),

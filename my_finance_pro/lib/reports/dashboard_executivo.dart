@@ -1,101 +1,127 @@
 import '../models/meta_financeira.dart';
 import '../services/analisador_inteligente.dart';
 import '../services/gerenciador_financeiro.dart';
+import '../services/radar_financeiro.dart';
 import '../utils/animacoes_terminal.dart';
 import '../utils/cores_terminal.dart';
 import '../utils/formatador_monetario.dart';
+import '../utils/relogio_animado_terminal.dart';
 
-/// Painel executivo com indicadores animados, gráficos comparativos,
-/// metas, conquistas, comparação mensal e histórico de operações.
+/// Painel executivo com cards visuais, indicadores animados, gráficos,
+/// metas, cofre, radar financeiro, comparação mensal e histórico.
 class DashboardExecutivo {
   static const String _bordaDupla =
       '========================================================================';
   static const String _linhaSimples =
       '------------------------------------------------------------------------';
 
-  /// Exibe o Dashboard Executivo completo com contadores animados e gráficos.
+  /// Exibe o Dashboard Executivo com card VISÃO GERAL, contadores e gráficos.
   static Future<void> exibirDashboard(GerenciadorFinanceiro gerenciador) async {
     await AnimacoesTerminal.mostrarCarregamento<void>(
       'Sincronizando indicadores do Dashboard Executivo',
-      duracaoMinima: const Duration(milliseconds: 350),
+      duracaoMinima: const Duration(milliseconds: 280),
     );
 
     final diagnostico = AnalisadorInteligente.analisar(gerenciador);
+    final alertasRadar = RadarFinanceiro.escanear(gerenciador);
     final corSaldo = gerenciador.saldoDisponivel >= 0
         ? CoresTerminal.verdeDestaque
         : CoresTerminal.vermelhoDestaque;
     final corScore = _corPorScore(diagnostico.scoreSaude);
 
     print('');
-    print(CoresTerminal.colorir(_bordaDupla, CoresTerminal.primaria));
-    print(
-      CoresTerminal.colorir(
-        '             MY FINANCE PRO — DASHBOARD EXECUTIVO',
-        CoresTerminal.destaque,
-      ),
-    );
-    print(CoresTerminal.colorir(_bordaDupla, CoresTerminal.primaria));
+    await RelogioAnimadoTerminal.iniciarRelogio(ciclos: 4);
     print('');
     print(
-      '  Score de Saúde Financeira: '
+      CoresTerminal.colorir(
+        '┌────────────── VISÃO GERAL ──────────────┐',
+        CoresTerminal.primaria,
+      ),
+    );
+    print(
+      '│  Score Saúde: '
       '${CoresTerminal.colorir('${diagnostico.scoreSaude}/100 (${diagnostico.classificacaoScore})', corScore)}',
     );
     print(
-      '  Movimentações: ${gerenciador.quantidadeMovimentacoes}  |  '
-      'Metas ativas: ${gerenciador.metas.length}  |  '
-      'Taxa de economia: ${FormatadorMonetario.formatarPercentual(diagnostico.taxaEconomia)}',
+      '│  Movimentações: ${gerenciador.quantidadeMovimentacoes}  |  '
+      'Comprometido: ${FormatadorMonetario.formatarPercentual(diagnostico.comprometimentoReceita)}',
     );
-    print(CoresTerminal.colorir(_linhaSimples, CoresTerminal.fraco));
+    print('│');
 
     await AnimacoesTerminal.animarContadorValor(
-      '  [+] Total de Receitas:  ',
+      '│  RECEITAS:          ',
       gerenciador.totalReceitas,
       cor: CoresTerminal.verdeDestaque,
     );
     await AnimacoesTerminal.animarContadorValor(
-      '  [-] Total de Despesas:  ',
+      '│  DESPESAS:          ',
       gerenciador.totalDespesas,
       cor: CoresTerminal.vermelhoDestaque,
     );
     await AnimacoesTerminal.animarContadorValor(
-      '  [=] Saldo Disponível:   ',
+      '│  SALDO DISPONÍVEL:  ',
       gerenciador.saldoDisponivel,
       cor: corSaldo,
     );
 
-    print(CoresTerminal.colorir(_linhaSimples, CoresTerminal.fraco));
-    _exibirGraficoReceitaVsDespesa(
-      gerenciador.totalReceitas,
-      gerenciador.totalDespesas,
+    final economiaClamp = diagnostico.taxaEconomia.clamp(0.0, 100.0);
+    final charCheio = CoresTerminal.modoCompacto ? '#' : '█';
+    final charVazio = CoresTerminal.modoCompacto ? '-' : '░';
+    final preenchidos = ((economiaClamp / 100.0) * 18).round().clamp(0, 18);
+    final barraEco =
+        '${charCheio * preenchidos}${charVazio * (18 - preenchidos)}';
+
+    print('│');
+    print('│  ECONOMIA DO PERÍODO');
+    print(
+      '│  ${CoresTerminal.colorir(barraEco, CoresTerminal.verdeDestaque)}  '
+      '${FormatadorMonetario.formatarPercentual(diagnostico.taxaEconomia)}',
+    );
+    print('│');
+    print(
+      '│  Maior despesa:  '
+      '${gerenciador.maiorDespesa != null ? FormatadorMonetario.formatarReais(gerenciador.maiorDespesa!.valor) : "Nenhuma"}',
+    );
+    print('│  Maior gasto:    ${gerenciador.categoriaMaiorGasto ?? "Nenhuma"}');
+    print(
+      '│  Cofre reserva:  '
+      '${CoresTerminal.colorir(FormatadorMonetario.formatarReais(gerenciador.saldoCofre), CoresTerminal.info)}',
+    );
+    print(
+      CoresTerminal.colorir(
+        '└─────────────────────────────────────────┘',
+        CoresTerminal.primaria,
+      ),
     );
 
-    if (diagnostico.alertas.isNotEmpty) {
+    if (!CoresTerminal.modoCompacto) {
+      print('');
+      _exibirGraficoReceitaVsDespesa(
+        gerenciador.totalReceitas,
+        gerenciador.totalDespesas,
+      );
+    }
+
+    if (alertasRadar.isNotEmpty) {
       print(CoresTerminal.colorir(_linhaSimples, CoresTerminal.fraco));
       print(
         CoresTerminal.colorir(
-          '  RADAR DE ALERTAS (${diagnostico.alertas.length}):',
+          '  CENTRAL DE NOTIFICAÇÕES (${alertasRadar.length} alerta(s)):',
           CoresTerminal.amareloDestaque,
         ),
       );
-      for (final alerta in diagnostico.alertas.take(3)) {
-        print(CoresTerminal.colorir('  ! $alerta', CoresTerminal.amarelo));
+      for (final item in alertasRadar.take(3)) {
+        print(
+          CoresTerminal.colorir(
+            '  [${item.severidade.rotulo}] ${item.titulo}: ${item.mensagem}',
+            _corSeveridade(item.severidade),
+          ),
+        );
       }
     }
-
-    final desbloqueadas = diagnostico.conquistas
-        .where((c) => c.desbloqueada)
-        .length;
-    print(CoresTerminal.colorir(_linhaSimples, CoresTerminal.fraco));
-    print(
-      CoresTerminal.colorir(
-        '  Conquistas desbloqueadas: $desbloqueadas/${diagnostico.conquistas.length}',
-        CoresTerminal.info,
-      ),
-    );
-    print(CoresTerminal.colorir(_bordaDupla, CoresTerminal.primaria));
   }
 
-  /// Exibe o painel completo do assistente MY FINANCE AI e conquistas.
+  /// Exibe o painel do assistente MY FINANCE AI no formato executivo.
   static Future<void> exibirMyFinanceAi(
     GerenciadorFinanceiro gerenciador,
   ) async {
@@ -107,56 +133,49 @@ class DashboardExecutivo {
     final corScore = _corPorScore(diagnostico.scoreSaude);
 
     print('');
-    print(CoresTerminal.colorir(_bordaDupla, CoresTerminal.primaria));
     print(
       CoresTerminal.colorir(
-        '            ASSISTENTE MY FINANCE AI — DIAGNÓSTICO REAL',
-        CoresTerminal.destaque,
+        '┌──────────── MY FINANCE AI ─────────────┐',
+        CoresTerminal.primaria,
       ),
     );
-    print(CoresTerminal.colorir(_bordaDupla, CoresTerminal.primaria));
+    print('│ Analisando comportamento real...');
+    print('│');
     print(
-      '  Score de Saúde: '
+      CoresTerminal.colorir('│ ✓ Receitas identificadas', CoresTerminal.verde),
+    );
+    print(CoresTerminal.colorir('│ ✓ Despesas agrupadas', CoresTerminal.verde));
+    print(
+      CoresTerminal.colorir('│ ✓ Categorias comparadas', CoresTerminal.verde),
+    );
+    print(
+      CoresTerminal.colorir('│ ✓ Indicadores calculados', CoresTerminal.verde),
+    );
+    print('│');
+    print(
+      '│ Score de Saúde: '
       '${CoresTerminal.colorir('${diagnostico.scoreSaude}/100 — ${diagnostico.classificacaoScore}', corScore)}',
     );
-    print(
-      '  Comprometimento da receita: '
-      '${FormatadorMonetario.formatarPercentual(diagnostico.comprometimentoReceita)}',
-    );
-    print(
-      '  Taxa de economia:           '
-      '${FormatadorMonetario.formatarPercentual(diagnostico.taxaEconomia)}',
-    );
-
-    print(CoresTerminal.colorir(_linhaSimples, CoresTerminal.fraco));
-    print(
-      CoresTerminal.colorir(
-        '  ALERTAS IDENTIFICADOS:',
-        CoresTerminal.amareloDestaque,
-      ),
-    );
-    if (diagnostico.alertas.isEmpty) {
-      print(
-        CoresTerminal.colorir(
-          '  [OK] Nenhum alerta crítico detectado nos seus registros.',
-          CoresTerminal.verde,
-        ),
-      );
-    } else {
+    print('│');
+    print(CoresTerminal.colorir('│ DIAGNÓSTICO:', CoresTerminal.cianoDestaque));
+    for (final rec in diagnostico.recomendacoes) {
+      print(CoresTerminal.colorir('│ • $rec', CoresTerminal.ciano));
+    }
+    if (diagnostico.alertas.isNotEmpty) {
+      print('│');
+      print(CoresTerminal.colorir('│ ALERTAS:', CoresTerminal.amareloDestaque));
       for (final alerta in diagnostico.alertas) {
-        print(CoresTerminal.colorir('  ! $alerta', CoresTerminal.amarelo));
+        print(CoresTerminal.colorir('│ ! $alerta', CoresTerminal.amarelo));
       }
     }
-
-    print(CoresTerminal.colorir(_linhaSimples, CoresTerminal.fraco));
     print(
-      CoresTerminal.colorir('  RECOMENDAÇÕES:', CoresTerminal.cianoDestaque),
+      CoresTerminal.colorir(
+        '└─────────────────────────────────────────┘',
+        CoresTerminal.primaria,
+      ),
     );
-    for (final rec in diagnostico.recomendacoes) {
-      print(CoresTerminal.colorir('  > $rec', CoresTerminal.ciano));
-    }
 
-    print(CoresTerminal.colorir(_linhaSimples, CoresTerminal.fraco));
+    print('');
     print(
       CoresTerminal.colorir(
         '  CONQUISTAS FINANCEIRAS:',
@@ -169,10 +188,9 @@ class DashboardExecutivo {
           : CoresTerminal.colorir('[BLOQUEADA]   ', CoresTerminal.fraco);
       print('  $status ${conquista.titulo} — ${conquista.descricao}');
     }
-    print(CoresTerminal.colorir(_bordaDupla, CoresTerminal.primaria));
   }
 
-  /// Exibe as metas financeiras cadastradas e o progresso real de cada uma.
+  /// Exibe as metas financeiras cadastradas e o saldo do Cofre de Economia.
   static void exibirMetas(GerenciadorFinanceiro gerenciador) {
     final categorias = gerenciador.agruparDespesasPorCategoria();
 
@@ -180,11 +198,16 @@ class DashboardExecutivo {
     print(CoresTerminal.colorir(_bordaDupla, CoresTerminal.primaria));
     print(
       CoresTerminal.colorir(
-        '              METAS FINANCEIRAS & RADAR DE GASTOS',
+        '             METAS FINANCEIRAS & COFRE DE ECONOMIA',
         CoresTerminal.destaque,
       ),
     );
     print(CoresTerminal.colorir(_bordaDupla, CoresTerminal.primaria));
+    print(
+      '  Cofre de Economia (Saldo Reservado): '
+      '${CoresTerminal.colorir(FormatadorMonetario.formatarReais(gerenciador.saldoCofre), CoresTerminal.verdeDestaque)}',
+    );
+    print(CoresTerminal.colorir(_linhaSimples, CoresTerminal.fraco));
 
     if (gerenciador.metas.isEmpty) {
       print(
@@ -197,6 +220,9 @@ class DashboardExecutivo {
       return;
     }
 
+    final charCheio = CoresTerminal.modoCompacto ? '#' : '█';
+    final charVazio = CoresTerminal.modoCompacto ? '-' : '░';
+
     for (final meta in gerenciador.metas) {
       double valorAtual = meta.valorAtual;
       if (meta.tipo == TipoMeta.limiteCategoria && meta.categoriaAlvo != null) {
@@ -205,15 +231,21 @@ class DashboardExecutivo {
 
       final perc = meta.calcularPercentual(valorAtual);
       final preenchidos = ((perc / 100.0) * 20).round().clamp(0, 20);
-      final barra = '${'█' * preenchidos}${'░' * (20 - preenchidos)}';
+      final barra =
+          '${charCheio * preenchidos}${charVazio * (20 - preenchidos)}';
 
       final corBarra = meta.tipo == TipoMeta.limiteCategoria
           ? (perc > 100
                 ? CoresTerminal.vermelhoDestaque
                 : (perc >= 80 ? CoresTerminal.amarelo : CoresTerminal.verde))
-          : (perc >= 100 ? CoresTerminal.verdeDestaque : CoresTerminal.ciano);
+          : (meta.concluida
+                ? CoresTerminal.verdeDestaque
+                : CoresTerminal.ciano);
 
-      print('  #${meta.id} ${meta.titulo} (${meta.tipo.rotulo})');
+      final selo = meta.concluida
+          ? CoresTerminal.colorir(' [CONCLUÍDA]', CoresTerminal.verdeDestaque)
+          : '';
+      print('  #${meta.id} ${meta.titulo} (${meta.tipo.rotulo})$selo');
       if (meta.categoriaAlvo != null) {
         print('     Categoria monitorada: ${meta.categoriaAlvo}');
       }
@@ -223,7 +255,58 @@ class DashboardExecutivo {
         '${CoresTerminal.colorir('[$barra]', corBarra)} '
         '${FormatadorMonetario.formatarPercentual(perc)}',
       );
+      if (meta.tipo == TipoMeta.economia && !meta.concluida) {
+        print(
+          '     Falta: ${FormatadorMonetario.formatarReais(meta.valorFaltante)}',
+        );
+      }
       print(CoresTerminal.colorir(_linhaSimples, CoresTerminal.fraco));
+    }
+    print(CoresTerminal.colorir(_bordaDupla, CoresTerminal.primaria));
+  }
+
+  /// Exibe a varredura completa do Radar Financeiro.
+  static Future<void> exibirRadarFinanceiro(
+    GerenciadorFinanceiro gerenciador,
+  ) async {
+    final notificacoes = await AnimacoesTerminal.mostrarCarregamento(
+      'Escaneando limites, categorias e metas no Radar Financeiro',
+      duracaoMinima: const Duration(milliseconds: 280),
+      tarefa: () async => RadarFinanceiro.escanear(gerenciador),
+    );
+
+    print('');
+    print(CoresTerminal.colorir(_bordaDupla, CoresTerminal.primaria));
+    print(
+      CoresTerminal.colorir(
+        '              RADAR FINANCEIRO & CENTRAL DE ALERTAS',
+        CoresTerminal.destaque,
+      ),
+    );
+    print(CoresTerminal.colorir(_bordaDupla, CoresTerminal.primaria));
+    print(
+      '  Limite global de despesas: '
+      '${gerenciador.limiteDespesasGlobal != null ? FormatadorMonetario.formatarReais(gerenciador.limiteDespesasGlobal!) : "Não configurado"}',
+    );
+    print(CoresTerminal.colorir(_linhaSimples, CoresTerminal.fraco));
+
+    if (notificacoes.isEmpty) {
+      print(
+        CoresTerminal.colorir(
+          '  ✓ Nenhum alerta ativo no Radar Financeiro.',
+          CoresTerminal.verdeDestaque,
+        ),
+      );
+    } else {
+      for (final notif in notificacoes) {
+        print(
+          CoresTerminal.colorir(
+            '  [${notif.severidade.rotulo}] ${notif.titulo}',
+            _corSeveridade(notif.severidade),
+          ),
+        );
+        print('     ${notif.mensagem}');
+      }
     }
     print(CoresTerminal.colorir(_bordaDupla, CoresTerminal.primaria));
   }
@@ -234,7 +317,7 @@ class DashboardExecutivo {
   ) async {
     await AnimacoesTerminal.mostrarCarregamento<void>(
       'Agrupando movimentações por mês',
-      duracaoMinima: const Duration(milliseconds: 300),
+      duracaoMinima: const Duration(milliseconds: 260),
     );
 
     final meses = AnalisadorInteligente.calcularComparacaoMensal(
@@ -307,7 +390,7 @@ class DashboardExecutivo {
     print(CoresTerminal.colorir(_bordaDupla, CoresTerminal.primaria));
     print(
       CoresTerminal.colorir(
-        '                   HISTÓRICO DE OPERAÇÕES (SESSÃO)',
+        '                   HISTÓRICO DE ATIVIDADES (SESSÃO)',
         CoresTerminal.destaque,
       ),
     );
@@ -331,7 +414,7 @@ class DashboardExecutivo {
           '${reg.dataHora.second.toString().padLeft(2, '0')}';
       print(
         '  ${CoresTerminal.colorir('[$hora]', CoresTerminal.fraco)} '
-        '${CoresTerminal.colorir(reg.acao.padRight(14), CoresTerminal.info)} '
+        '${CoresTerminal.colorir(reg.acao.padRight(16), CoresTerminal.info)} '
         '${reg.detalhes}',
       );
     }
@@ -343,6 +426,7 @@ class DashboardExecutivo {
     const largura = 28;
     final barRec = maximo > 0 ? ((receitas / maximo) * largura).round() : 0;
     final barDesp = maximo > 0 ? ((despesas / maximo) * largura).round() : 0;
+    final charBarra = CoresTerminal.modoCompacto ? '#' : '█';
 
     print(
       CoresTerminal.colorir(
@@ -351,11 +435,11 @@ class DashboardExecutivo {
       ),
     );
     print(
-      '  Receitas  ${CoresTerminal.colorir('█' * barRec, CoresTerminal.verde)} '
+      '  Receitas  ${CoresTerminal.colorir(charBarra * barRec, CoresTerminal.verde)} '
       '${FormatadorMonetario.formatarReais(receitas)}',
     );
     print(
-      '  Despesas  ${CoresTerminal.colorir('█' * barDesp, CoresTerminal.vermelho)} '
+      '  Despesas  ${CoresTerminal.colorir(charBarra * barDesp, CoresTerminal.vermelho)} '
       '${FormatadorMonetario.formatarReais(despesas)}',
     );
   }
@@ -376,5 +460,16 @@ class DashboardExecutivo {
     if (score >= 60) return CoresTerminal.cianoDestaque;
     if (score >= 40) return CoresTerminal.amareloDestaque;
     return CoresTerminal.vermelhoDestaque;
+  }
+
+  static String _corSeveridade(SeveridadeAlerta severidade) {
+    switch (severidade) {
+      case SeveridadeAlerta.critico:
+        return CoresTerminal.vermelhoDestaque;
+      case SeveridadeAlerta.atencao:
+        return CoresTerminal.amareloDestaque;
+      case SeveridadeAlerta.info:
+        return CoresTerminal.cianoDestaque;
+    }
   }
 }

@@ -28,7 +28,8 @@ class AnimacoesTerminal {
     _animacoesAtivas = ativo;
   }
 
-  /// Tela animada de inicialização com o logotipo ASCII exclusivo MFP.
+  /// Tela de inicialização cinematográfica com revelação do logotipo MFP,
+  /// barra de progresso e checklist de módulos carregados.
   static Future<void> iniciarSistema() async {
     print('');
     print(
@@ -38,24 +39,52 @@ class AnimacoesTerminal {
       ),
     );
 
-    for (final linha in CoresTerminal.logotipoMfp) {
-      print(
-        CoresTerminal.colorir('              $linha', CoresTerminal.destaque),
-      );
-      if (_animacoesAtivas) {
-        await Future.delayed(const Duration(milliseconds: 55));
+    if (!CoresTerminal.modoCompacto) {
+      for (final linha in CoresTerminal.logotipoMfp) {
+        print(
+          CoresTerminal.colorir('              $linha', CoresTerminal.destaque),
+        );
+        if (_animacoesAtivas) {
+          await Future.delayed(const Duration(milliseconds: 45));
+        }
       }
+      print('');
+    }
+
+    await mostrarDigitacao(
+      '          M Y   F I N A N C E   P R O',
+      cor: CoresTerminal.brancoNegrito,
+      atrasoPorCaractere: const Duration(milliseconds: 10),
+    );
+    await mostrarDigitacao(
+      '          ENTERPRISE PREMIUM EDITION',
+      cor: CoresTerminal.info,
+      atrasoPorCaractere: const Duration(milliseconds: 8),
+    );
+    print('');
+
+    await mostrarBarraProgresso(
+      'Inicializando ambiente financeiro',
+      duracaoTotal: const Duration(milliseconds: 350),
+    );
+
+    print('');
+    const etapas = [
+      '✓ Núcleo financeiro carregado',
+      '✓ Módulos de análise ativos',
+      '✓ Sistema de movimentações pronto',
+    ];
+    for (final etapa in etapas) {
+      if (_animacoesAtivas) {
+        await Future.delayed(const Duration(milliseconds: 90));
+      }
+      print(CoresTerminal.colorir('  $etapa', CoresTerminal.verdeDestaque));
     }
 
     print('');
     await mostrarDigitacao(
-      '          MY FINANCE PRO — ENTERPRISE EDITION',
-      cor: CoresTerminal.brancoNegrito,
-      atrasoPorCaractere: const Duration(milliseconds: 12),
-    );
-    await mostrarDigitacao(
-      '          Controle inteligente. Futuro financeiro melhor.',
-      cor: CoresTerminal.info,
+      '  Bem-vindo ao seu futuro financeiro.',
+      cor: CoresTerminal.cianoDestaque,
       atrasoPorCaractere: const Duration(milliseconds: 10),
     );
     print(
@@ -64,18 +93,22 @@ class AnimacoesTerminal {
         CoresTerminal.primaria,
       ),
     );
+  }
 
-    await mostrarBarraProgresso(
-      'Inicializando módulos financeiros',
-      duracaoTotal: const Duration(milliseconds: 350),
-    );
+  /// Exibe uma transição visual limpa entre módulos/telas.
+  static Future<void> transicaoTela(String titulo) async {
+    if (_animacoesAtivas) {
+      await Future.delayed(const Duration(milliseconds: 70));
+    }
+    print('');
+    print(CoresTerminal.colorir('>>> $titulo', CoresTerminal.destaque));
   }
 
   /// Exibe [texto] com efeito de digitação caractere a caractere.
   static Future<void> mostrarDigitacao(
     String texto, {
     String cor = CoresTerminal.branco,
-    Duration atrasoPorCaractere = const Duration(milliseconds: 14),
+    Duration atrasoPorCaractere = const Duration(milliseconds: 12),
     bool quebrarLinha = true,
   }) async {
     if (!_animacoesAtivas) {
@@ -87,12 +120,16 @@ class AnimacoesTerminal {
       return;
     }
 
-    stdout.write(cor);
+    if (CoresTerminal.coresAtivas) {
+      stdout.write(cor);
+    }
     for (var i = 0; i < texto.length; i++) {
       stdout.write(texto[i]);
       await Future.delayed(atrasoPorCaractere);
     }
-    stdout.write(CoresTerminal.reset);
+    if (CoresTerminal.coresAtivas) {
+      stdout.write(CoresTerminal.reset);
+    }
     if (quebrarLinha) {
       stdout.writeln();
     }
@@ -103,7 +140,7 @@ class AnimacoesTerminal {
   static Future<T> mostrarCarregamento<T>(
     String mensagem, {
     Future<T> Function()? tarefa,
-    Duration duracaoMinima = const Duration(milliseconds: 450),
+    Duration duracaoMinima = const Duration(milliseconds: 350),
   }) async {
     if (!_animacoesAtivas) {
       print(CoresTerminal.colorir('  ... $mensagem', CoresTerminal.ciano));
@@ -142,7 +179,7 @@ class AnimacoesTerminal {
         '\r${CoresTerminal.colorir('  [*] $mensagem$pontos', CoresTerminal.ciano)}',
       );
       indice++;
-      await Future.delayed(const Duration(milliseconds: 90));
+      await Future.delayed(const Duration(milliseconds: 85));
     }
 
     await execucaoTarefa;
@@ -157,11 +194,14 @@ class AnimacoesTerminal {
   /// Exibe uma barra de progresso com porcentagem atualizada na mesma linha (`\r`).
   static Future<void> mostrarBarraProgresso(
     String rotulo, {
-    Duration duracaoTotal = const Duration(milliseconds: 400),
-    int larguraBarra = 24,
+    Duration duracaoTotal = const Duration(milliseconds: 350),
+    int larguraBarra = 20,
   }) async {
+    final charCheio = CoresTerminal.modoCompacto ? '#' : '█';
+    final charVazio = CoresTerminal.modoCompacto ? '-' : '░';
+
     if (!_animacoesAtivas) {
-      final barra = '#' * larguraBarra;
+      final barra = charCheio * larguraBarra;
       print(
         CoresTerminal.colorir('  $rotulo [$barra] 100%', CoresTerminal.ciano),
       );
@@ -172,7 +212,7 @@ class AnimacoesTerminal {
     final intervalo = Duration(
       milliseconds: (duracaoTotal.inMilliseconds / passos).round().clamp(
         15,
-        200,
+        180,
       ),
     );
 
@@ -180,7 +220,7 @@ class AnimacoesTerminal {
       final percentual = (i * 100) ~/ passos;
       final preenchidos = (i * larguraBarra) ~/ passos;
       final vazios = larguraBarra - preenchidos;
-      final barra = '${'#' * preenchidos}${'-' * vazios}';
+      final barra = '${charCheio * preenchidos}${charVazio * vazios}';
 
       stdout.write(
         '\r  ${CoresTerminal.colorir(rotulo, CoresTerminal.ciano)} '
@@ -199,7 +239,7 @@ class AnimacoesTerminal {
     String rotulo,
     double valorFinal, {
     String cor = CoresTerminal.verdeDestaque,
-    Duration duracao = const Duration(milliseconds: 300),
+    Duration duracao = const Duration(milliseconds: 280),
   }) async {
     if (!_animacoesAtivas) {
       print(
@@ -210,7 +250,7 @@ class AnimacoesTerminal {
 
     const passos = 8;
     final intervalo = Duration(
-      milliseconds: (duracao.inMilliseconds / passos).round().clamp(15, 100),
+      milliseconds: (duracao.inMilliseconds / passos).round().clamp(15, 90),
     );
 
     for (var i = 1; i <= passos; i++) {
@@ -229,7 +269,7 @@ class AnimacoesTerminal {
     if (_animacoesAtivas) {
       await Future.delayed(const Duration(milliseconds: 40));
     }
-    print(CoresTerminal.colorir('[OK] $mensagem', CoresTerminal.verdeDestaque));
+    print(CoresTerminal.colorir('✓ $mensagem', CoresTerminal.verdeDestaque));
   }
 
   /// Exibe mensagem de erro (Nível 1 - Rápido).
@@ -258,21 +298,21 @@ class AnimacoesTerminal {
   }) async {
     print('');
     await mostrarDigitacao(
-      'Iniciando motor de regras MY FINANCE AI ($totalRegistros registro(s))...',
+      'Iniciando MY FINANCE AI ($totalRegistros registro(s))...',
       cor: CoresTerminal.cianoDestaque,
-      atrasoPorCaractere: const Duration(milliseconds: 10),
+      atrasoPorCaractere: const Duration(milliseconds: 8),
     );
     await mostrarCarregamento<void>(
-      'Calculando comprometimento de receita e saldo',
-      duracaoMinima: const Duration(milliseconds: 260),
+      'Identificando receitas e agrupando despesas',
+      duracaoMinima: const Duration(milliseconds: 220),
     );
     await mostrarCarregamento<void>(
-      'Mapeando concentração de gastos e metas',
-      duracaoMinima: const Duration(milliseconds: 260),
+      'Comparando categorias e calculando indicadores',
+      duracaoMinima: const Duration(milliseconds: 220),
     );
     await mostrarBarraProgresso(
       'Consolidando diagnóstico financeiro',
-      duracaoTotal: const Duration(milliseconds: 280),
+      duracaoTotal: const Duration(milliseconds: 240),
     );
   }
 
@@ -281,7 +321,7 @@ class AnimacoesTerminal {
     print('');
     await mostrarCarregamento<void>(
       'Finalizando sessão do MY FINANCE PRO',
-      duracaoMinima: const Duration(milliseconds: 300),
+      duracaoMinima: const Duration(milliseconds: 260),
     );
     print(
       CoresTerminal.colorir(
@@ -292,12 +332,12 @@ class AnimacoesTerminal {
     await mostrarDigitacao(
       '  Obrigado por utilizar o MY FINANCE PRO!',
       cor: CoresTerminal.destaque,
-      atrasoPorCaractere: const Duration(milliseconds: 12),
+      atrasoPorCaractere: const Duration(milliseconds: 10),
     );
     await mostrarDigitacao(
       '  Controle inteligente. Futuro financeiro melhor.',
       cor: CoresTerminal.info,
-      atrasoPorCaractere: const Duration(milliseconds: 10),
+      atrasoPorCaractere: const Duration(milliseconds: 8),
     );
     print(
       CoresTerminal.colorir(

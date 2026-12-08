@@ -5,6 +5,7 @@ import 'package:my_finance_pro/models/movimentacao.dart';
 import 'package:my_finance_pro/services/analisador_inteligente.dart';
 import 'package:my_finance_pro/services/exportador_relatorio.dart';
 import 'package:my_finance_pro/services/gerenciador_financeiro.dart';
+import 'package:my_finance_pro/services/radar_financeiro.dart';
 import 'package:my_finance_pro/utils/animacoes_terminal.dart';
 import 'package:my_finance_pro/utils/cores_terminal.dart';
 import 'package:test/test.dart';
@@ -13,6 +14,8 @@ void main() {
   group('Enterprise Upgrade — Temas e Animações', () {
     tearDown(() {
       CoresTerminal.definirTema(TemaVisual.corporativoAzul);
+      CoresTerminal.definirCoresAtivas(true);
+      CoresTerminal.definirModoCompacto(false);
       AnimacoesTerminal.definirAnimacoesAtivas(true);
     });
 
@@ -165,6 +168,90 @@ void main() {
           await tempDir.delete(recursive: true);
         }
       }
+    });
+
+    test('Deve gerenciar contribuições em metas, Cofre de Economia e Radar Financeiro', () {
+      final meta = gerenciador.cadastrarMeta(
+        titulo: 'Notebook',
+        tipo: TipoMeta.economia,
+        valorAlvo: 4000.0,
+        valorAtual: 3000.0,
+      );
+      expect(meta.valorFaltante, equals(1000.0));
+      expect(meta.concluida, isFalse);
+
+      gerenciador.contribuirParaMeta(id: meta.id, valorContribuicao: 500.0);
+      expect(meta.valorAtual, equals(3500.0));
+      expect(meta.valorFaltante, equals(500.0));
+
+      // Cofre de Economia
+      expect(gerenciador.depositarNoCofre(1200.0), equals(1200.0));
+      expect(gerenciador.resgatarDoCofre(200.0), equals(1000.0));
+      expect(() => gerenciador.resgatarDoCofre(5000.0), throwsStateError);
+
+      // Radar Financeiro com limite global + meta próxima (87.5%)
+      gerenciador.cadastrarMovimentacao(
+        descricao: 'Compra',
+        valor: 1500.0,
+        tipo: TipoMovimentacao.despesa,
+        categoria: 'Compras',
+      );
+      gerenciador.definirLimiteDespesasGlobal(1000.0);
+
+      final alertas = RadarFinanceiro.escanear(gerenciador);
+      expect(
+        alertas.any((a) => a.titulo.contains('Limite Global Ultrapassado')),
+        isTrue,
+      );
+      expect(
+        alertas.any((a) => a.titulo.contains('Meta Próxima de Ser Atingida')),
+        isTrue,
+      );
+    });
+
+    test(
+      'MY FINANCE AI deve detectar gasto fora do padrão e despesas recorrentes',
+      () {
+        gerenciador.cadastrarMovimentacao(
+          descricao: 'Assinatura Streaming',
+          valor: 50.0,
+          tipo: TipoMovimentacao.despesa,
+          categoria: 'Lazer',
+          recorrente: true,
+        );
+        gerenciador.cadastrarMovimentacao(
+          descricao: 'Lanche',
+          valor: 50.0,
+          tipo: TipoMovimentacao.despesa,
+          categoria: 'Alimentação',
+        );
+        gerenciador.cadastrarMovimentacao(
+          descricao: 'Viagem Emergencial',
+          valor: 1000.0,
+          tipo: TipoMovimentacao.despesa,
+          categoria: 'Outros',
+        );
+
+        final diag = AnalisadorInteligente.analisar(gerenciador);
+        expect(
+          diag.alertas.any((a) => a.contains('Gasto fora do padrão')),
+          isTrue,
+        );
+        expect(
+          diag.recomendacoes.any(
+            (r) => r.contains('Despesas recorrentes identificadas'),
+          ),
+          isTrue,
+        );
+      },
+    );
+
+    test('Deve desativar escapes ANSI quando coresAtivas for false', () {
+      CoresTerminal.definirCoresAtivas(false);
+      expect(
+        CoresTerminal.colorir('Texto puro', CoresTerminal.verdeDestaque),
+        equals('Texto puro'),
+      );
     });
   });
 }

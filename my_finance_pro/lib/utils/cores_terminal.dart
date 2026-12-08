@@ -1,3 +1,5 @@
+import 'dart:io';
+
 /// Temas visuais configuráveis para a interface CLI do MY FINANCE PRO.
 enum TemaVisual {
   corporativoAzul('Corporativo Azul (Padrão)'),
@@ -8,25 +10,25 @@ enum TemaVisual {
   const TemaVisual(this.nome);
 }
 
-/// Códigos de cores ANSI, identidade visual e temas para o terminal.
+/// Códigos de cores ANSI, identidade visual, acessibilidade e temas para o terminal.
 class CoresTerminal {
   static const String reset = '\x1B[0m';
   static const String negrito = '\x1B[1m';
   static const String fraco = '\x1B[2m';
 
-  /// Azul escuro para identidade principal do sistema.
+  /// Azul-marinho para identidade institucional do sistema.
   static const String azulPrincipal = '\x1B[34m';
   static const String azulDestaque = '\x1B[1;34m';
 
-  /// Verde para receitas e indicadores positivos.
+  /// Verde para receitas, economia e sucesso.
   static const String verde = '\x1B[32m';
   static const String verdeDestaque = '\x1B[1;32m';
 
-  /// Vermelho para despesas e alertas críticos.
+  /// Vermelho para despesas, erros e alertas críticos.
   static const String vermelho = '\x1B[31m';
   static const String vermelhoDestaque = '\x1B[1;31m';
 
-  /// Amarelo para alertas e avisos.
+  /// Amarelo para avisos e recomendações.
   static const String amarelo = '\x1B[33m';
   static const String amareloDestaque = '\x1B[1;33m';
 
@@ -38,13 +40,39 @@ class CoresTerminal {
   static const String brancoNegrito = '\x1B[1;37m';
 
   static TemaVisual _temaAtual = TemaVisual.corporativoAzul;
+  static bool _coresAtivas = _detectarSuporteAnsi();
+  static bool _modoCompacto = false;
+
+  static bool _detectarSuporteAnsi() {
+    try {
+      return stdout.supportsAnsiEscapes;
+    } catch (_) {
+      return true;
+    }
+  }
 
   /// Retorna o tema visual atualmente ativo.
   static TemaVisual get temaAtual => _temaAtual;
 
+  /// Indica se as cores ANSI estão habilitadas.
+  static bool get coresAtivas => _coresAtivas;
+
+  /// Indica se o modo compacto de exibição está ativo.
+  static bool get modoCompacto => _modoCompacto;
+
   /// Altera o tema visual ativo da aplicação.
   static void definirTema(TemaVisual tema) {
     _temaAtual = tema;
+  }
+
+  /// Ativa ou desativa a emissão de códigos ANSI de cor.
+  static void definirCoresAtivas(bool ativo) {
+    _coresAtivas = ativo;
+  }
+
+  /// Ativa ou desativa o modo compacto de interface.
+  static void definirModoCompacto(bool compacto) {
+    _modoCompacto = compacto;
   }
 
   /// Cor primária de bordas e identidade conforme o tema ativo.
@@ -92,8 +120,9 @@ class CoresTerminal {
     r' |_|  |_|_|   |_|    ',
   ];
 
-  /// Envolve [texto] com o código ANSI informado e restaura ao final.
+  /// Envolve [texto] com o código ANSI informado caso [coresAtivas] seja `true`.
   static String colorir(String texto, String cor) {
+    if (!_coresAtivas) return texto;
     return '$cor$texto$reset';
   }
 }

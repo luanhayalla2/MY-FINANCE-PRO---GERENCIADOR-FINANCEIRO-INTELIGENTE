@@ -51,6 +51,22 @@ class MetaFinanceira {
     _valorAtualCentavos = _validarCentavosNaoNegativos(novoValor);
   }
 
+  /// Calcula quanto ainda falta para atingir o valor alvo (nunca negativo).
+  double get valorFaltante {
+    final diff = _valorAlvoCentavos - _valorAtualCentavos;
+    return diff > 0 ? diff / 100.0 : 0.0;
+  }
+
+  /// Indica se a meta de economia já atingiu ou superou 100%.
+  bool get concluida =>
+      tipo == TipoMeta.economia && _valorAtualCentavos >= _valorAlvoCentavos;
+
+  /// Registra uma contribuição positiva para a meta de economia.
+  void registrarContribuicao(double valor) {
+    final adicional = _validarCentavosPositivos(valor);
+    _valorAtualCentavos += adicional;
+  }
+
   /// Calcula o percentual atingido com base em [valorReferencia] (ou `valorAtual`).
   double calcularPercentual([double? valorReferencia]) {
     final referencia = valorReferencia ?? valorAtual;

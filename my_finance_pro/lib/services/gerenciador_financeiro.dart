@@ -32,7 +32,68 @@ class GerenciadorFinanceiro {
   final List<RegistroOperacao> _historico = [];
   int _proximoId = 1;
   int _proximoIdMeta = 1;
+  int _saldoCofreCentavos = 0;
+  int? _limiteDespesasGlobalCentavos;
   bool _dadosDemonstrativosCarregados = false;
+
+  /// Retorna o saldo reservado no Cofre de Economia em reais.
+  double get saldoCofre => _saldoCofreCentavos / 100.0;
+
+  /// Retorna o limite global de despesas configurado, ou `null` se não definido.
+  double? get limiteDespesasGlobal => _limiteDespesasGlobalCentavos != null
+      ? _limiteDespesasGlobalCentavos! / 100.0
+      : null;
+
+  /// Configura ou remove (`null`) o limite global de despesas para o Radar Financeiro.
+  void definirLimiteDespesasGlobal(double? limite) {
+    if (limite == null) {
+      _limiteDespesasGlobalCentavos = null;
+      registrarOperacao('RADAR_LIMITE', 'Limite global de despesas removido');
+      return;
+    }
+    if (limite.isNaN || limite.isInfinite || limite <= 0) {
+      throw ArgumentError('O limite global deve ser finito e maior que zero.');
+    }
+    _limiteDespesasGlobalCentavos = (limite * 100).round();
+    registrarOperacao(
+      'RADAR_LIMITE',
+      'Limite global definido em R\$ ${limite.toStringAsFixed(2)}',
+    );
+  }
+
+  /// Deposita um [valor] positivo no Cofre de Economia.
+  double depositarNoCofre(double valor) {
+    if (valor.isNaN || valor.isInfinite || valor <= 0) {
+      throw ArgumentError(
+        'O valor do depósito deve ser finito e maior que zero.',
+      );
+    }
+    _saldoCofreCentavos += (valor * 100).round();
+    registrarOperacao(
+      'COFRE_DEPOSITO',
+      'Depósito de R\$ ${valor.toStringAsFixed(2)} no cofre',
+    );
+    return saldoCofre;
+  }
+
+  /// Resgata um [valor] positivo do Cofre de Economia.
+  double resgatarDoCofre(double valor) {
+    if (valor.isNaN || valor.isInfinite || valor <= 0) {
+      throw ArgumentError(
+        'O valor do resgate deve ser finito e maior que zero.',
+      );
+    }
+    final centavos = (valor * 100).round();
+    if (centavos > _saldoCofreCentavos) {
+      throw StateError('Saldo insuficiente no Cofre de Economia.');
+    }
+    _saldoCofreCentavos -= centavos;
+    registrarOperacao(
+      'COFRE_RESGATE',
+      'Resgate de R\$ ${valor.toStringAsFixed(2)} do cofre',
+    );
+    return saldoCofre;
+  }
 
   /// Retorna uma lista imutável com todas as movimentações cadastradas.
   List<Movimentacao> get movimentacoes => List.unmodifiable(_movimentacoes);
@@ -62,6 +123,7 @@ class GerenciadorFinanceiro {
     required TipoMovimentacao tipo,
     required String categoria,
     DateTime? data,
+    bool recorrente = false,
   }) {
     final movimentacao = Movimentacao(
       id: _proximoId,
@@ -70,6 +132,7 @@ class GerenciadorFinanceiro {
       tipo: tipo,
       categoria: categoria,
       data: data,
+      recorrente: recorrente,
     );
     _proximoId++;
     _movimentacoes.add(movimentacao);
@@ -127,6 +190,7 @@ class GerenciadorFinanceiro {
     TipoMovimentacao? tipo,
     String? categoria,
     DateTime? data,
+    bool? recorrente,
   }) {
     final mov = buscarPorId(id);
     if (mov == null) {
@@ -138,6 +202,7 @@ class GerenciadorFinanceiro {
     if (tipo != null) mov.tipo = tipo;
     if (categoria != null) mov.categoria = categoria;
     if (data != null) mov.data = data;
+    if (recorrente != null) mov.recorrente = recorrente;
 
     registrarOperacao('EDICAO', 'ID #$id | ${mov.descricao} atualizada');
     return mov;
@@ -192,6 +257,31 @@ class GerenciadorFinanceiro {
     }
     meta.valorAtual = novoValorAtual;
     registrarOperacao('META_ATUALIZADA', 'Meta #$id atualizada');
+    return meta;
+  }
+
+  /// Registra uma contribuição positiva em uma meta de economia pelo seu [id].
+  MetaFinanceira contribuirParaMeta({
+    required int id,
+    required double valorContribuicao,
+  }) {
+    final meta = _metas.cast<MetaFinanceira?>().firstWhere(
+      (m) => m?.id == id,
+      orElse: () => null,
+    );
+    if (meta == null) {
+      throw StateError('Meta com ID $id não encontrada.');
+    }
+    if (meta.tipo != TipoMeta.economia) {
+      throw StateError(
+        'Contribuições só podem ser registradas em metas de economia.',
+      );
+    }
+    meta.registrarContribuicao(valorContribuicao);
+    registrarOperacao(
+      'META_CONTRIBUICAO',
+      'Contribuição de R\$ ${valorContribuicao.toStringAsFixed(2)} na meta #$id',
+    );
     return meta;
   }
 

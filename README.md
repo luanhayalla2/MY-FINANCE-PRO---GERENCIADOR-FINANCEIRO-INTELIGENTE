@@ -121,27 +121,32 @@ dart test
 
 Ao iniciar com `dart run`:
 
-- Escolha a opção `10` para carregar os **dados demonstrativos** (3 receitas e 5 despesas fictícias).
-- Escolha a opção `2` para visualizar todas as movimentações em tabela colorida.
-- Escolha a opção `7` para acompanhar o **Resumo Financeiro** assíncrono.
-- Escolha a opção `8` para visualizar o **Relatório por Categoria** com barras proporcionais.
-- Escolha a opção `9` para ler a **Análise Financeira Inteligente**.
-- Escolha a opção `11` para abrir o **Dashboard Executivo** com contadores animados e gráfico comparativo.
-- Escolha a opção `12` para consultar o **Assistente MY FINANCE AI & Conquistas**.
-- Escolha a opção `13` para gerenciar **Metas Financeiras & Tetos por Categoria**.
-- Escolha a opção `14` para visualizar a **Comparação Mensal**.
-- Escolha a opção `15` para ver o **Histórico de Operações** ou **Exportar Relatórios (.TXT / .CSV)**.
-- Escolha a opção `16` para alternar **Temas Visuais** ou **Ativar/Desativar Animações** (também disponível via `dart run -- --sem-animacoes`).
+- Escolha a opção `16` para carregar os **dados demonstrativos** (3 receitas e 5 despesas fictícias).
+- Escolha a opção `1` para abrir o **Dashboard Executivo** (`VISÃO GERAL`) com contadores progressivos e gráfico comparativo.
+- Escolha a opção `3` para visualizar todas as movimentações em tabela colorida.
+- Escolha a opção `8` para acompanhar o **Resumo Financeiro** assíncrono.
+- Escolha a opção `9` para acessar os **Relatórios Avançados** (receitas, despesas, categorias com barras e comparação mensal).
+- Escolha a opção `10` para consultar o **MY FINANCE AI** com diagnóstico explicável, detecção de anomalias e conquistas.
+- Escolha a opção `11` para gerenciar **Metas Financeiras & Cofre de Economia**.
+- Escolha a opção `12` para abrir o **Radar Financeiro & Central de Alertas**.
+- Escolha a opção `13` para ver o **Histórico de Atividades** e a opção `14` para **Exportar Relatórios (.TXT / .CSV)**.
+- Escolha a opção `15` para **Configurações** (Temas, Animações, Cores ANSI, Modo Compacto e **Modo Apresentação**).
+
+Flags opcionais de execução via terminal:
+```bash
+dart run bin/my_finance_pro.dart --sem-animacoes --sem-cores --compacto
+```
 
 ---
 
-## 🚀 Recursos do Upgrade Enterprise
+## 🚀 Recursos da Edição Enterprise Premium
 
-- **Identidade Visual & Animações (`AnimacoesTerminal`):** logotipo ASCII exclusivo `MFP`, tela de abertura e encerramento animadas, barra de progresso com `\r`, efeito de digitação, spinner de processamento e contadores animados de valores em `R$`.
-- **Temas Visuais Configuráveis:** *Corporativo Azul*, *Esmeralda Executivo* e *Alto Contraste*.
-- **Dashboard Executivo & Gráficos:** Score de Saúde Financeira (0–100), taxa de economia, gráfico Receitas vs Despesas e radar de alertas.
-- **Assistente MY FINANCE AI:** motor de regras reais que avalia comprometimento, alertas de teto por categoria, recomendações e conquistas financeiras.
-- **Metas, Histórico & Exportação:** metas de economia, limites por categoria, histórico de operações da sessão e exportação em `.txt` e `.csv`.
+- **Identidade Visual & Animações (`AnimacoesTerminal`):** inicialização cinematográfica com logotipo ASCII `MFP`, barra de progresso `[████████████████████] 100%`, efeito de digitação, transições entre telas, contadores progressivos em `R$` e encerramento animado.
+- **Acessibilidade & Temas (`CoresTerminal`):** detecção automática de suporte ANSI (`stdout.supportsAnsiEscapes`), desativação manual de cores, **Modo Compacto** e 3 temas configuráveis (*Corporativo Azul*, *Esmeralda Executivo* e *Alto Contraste*).
+- **Dashboard Executivo & Gráficos:** card `VISÃO GERAL`, Score de Saúde Financeira (0–100), economia do período, gráfico Receitas vs Despesas e Central de Notificações.
+- **MY FINANCE AI (`AnalisadorInteligente`):** motor de regras locais explicáveis que analisa comprometimento, crescimento de despesas entre meses, gastos fora do padrão histórico (`> 2x` a média) e despesas recorrentes.
+- **Metas, Cofre & Radar Financeiro (`RadarFinanceiro`):** contribuições em metas, cálculo de valor faltante, Cofre de Economia (depósitos e resgates), limite global de despesas e tetos por categoria.
+- **Histórico, Exportação & Modo Apresentação:** rastreabilidade de operações da sessão, exportação `.txt`/`.csv` e vitrine guiada automatizada.
 
 ## 🧠 Conceitos de Dart Aplicados
 
@@ -156,4 +161,4 @@ Ao iniciar com `dart run`:
 
 - **Como a IA auxiliou no desenvolvimento:** apoiou na estruturação arquitetural do projeto em camadas (`models`, `services`, `reports`, `utils`, `cli`), na escrita da suíte de testes automatizados, na padronização de validações e na formatação da interface CLI com códigos ANSI.
 - **O que foi adaptado pelos participantes:** `[Descreva aqui ajustes de textos, categorias, testes manuais ou personalizações realizadas pela equipe]`.
-- **Como os resultados foram verificados:** execução de `dart format .`, `dart analyze` (sem erros/avisos), execução de `dart test` com 23 testes automatizados aprovados e testes interativos via `dart run`.
+- **Como os resultados foram verificados:** execução de `dart format .`, `dart analyze` (sem erros/avisos), execução de `dart test` com 26 testes automatizados aprovados e testes interativos via `dart run`.

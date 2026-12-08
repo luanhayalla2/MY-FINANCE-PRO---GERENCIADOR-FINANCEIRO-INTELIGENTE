@@ -81,6 +81,14 @@ class AnalisadorInteligente {
         'Cadastre suas receitas e despesas ou carregue os dados demonstrativos.',
       );
     } else {
+      if (receitas > 0) {
+        recomendacoes.add(
+          'Suas despesas representam '
+          '${FormatadorMonetario.formatarPercentual(comprometimento)} '
+          'das receitas registradas.',
+        );
+      }
+
       if (saldo < 0) {
         alertas.add(
           'Saldo negativo de ${FormatadorMonetario.formatarReais(saldo)}. '
@@ -98,10 +106,9 @@ class AnalisadorInteligente {
         recomendacoes.add(
           'Tente reservar ao menos 15% a 20% das receitas para sua margem de segurança.',
         );
-      } else if (receitas > 0) {
+      } else if (saldo > 0) {
         recomendacoes.add(
-          'Excelente controle! Sua taxa de economia atual é de '
-          '${FormatadorMonetario.formatarPercentual(taxaEconomia)}.',
+          'Seu saldo está positivo. Continue acompanhando seus gastos.',
         );
       }
 
@@ -109,12 +116,60 @@ class AnalisadorInteligente {
         final topCat = gerenciador.categoriaMaiorGasto!;
         final valorTop = categorias[topCat] ?? 0.0;
         final percTop = (valorTop / despesas) * 100.0;
+        recomendacoes.add(
+          '$topCat é sua categoria com maior volume de despesas.',
+        );
         if (percTop >= 35.0) {
           alertas.add(
             'Concentração elevada na categoria $topCat '
             '(${FormatadorMonetario.formatarPercentual(percTop)} das despesas).',
           );
         }
+      }
+
+      // Crescimento de despesas entre períodos disponíveis
+      if (mensal.length >= 2) {
+        final anterior = mensal[mensal.length - 2];
+        final atual = mensal.last;
+        if (anterior.despesas > 0 && atual.despesas > anterior.despesas) {
+          final aumento =
+              ((atual.despesas - anterior.despesas) / anterior.despesas) *
+              100.0;
+          alertas.add(
+            'Crescimento de ${FormatadorMonetario.formatarPercentual(aumento)} '
+            'nas despesas entre ${anterior.rotulo} e ${atual.rotulo}.',
+          );
+        }
+      }
+
+      // Detecção de gasto fora do padrão histórico (quando houver >= 3 despesas)
+      final listaDespesas = gerenciador.filtrarPorTipo(
+        TipoMovimentacao.despesa,
+      );
+      if (listaDespesas.length >= 3) {
+        final media = gerenciador.mediaDespesas;
+        for (final desp in listaDespesas) {
+          if (desp.valor > media * 2.0) {
+            alertas.add(
+              'Gasto fora do padrão: "${desp.descricao}" '
+              '(${FormatadorMonetario.formatarReais(desp.valor)}) está acima de 2x '
+              'a média histórica (${FormatadorMonetario.formatarReais(media)}).',
+            );
+          }
+        }
+      }
+
+      // Alerta de despesas recorrentes registradas
+      final recorrentes = listaDespesas.where((mov) => mov.recorrente).toList();
+      if (recorrentes.isNotEmpty) {
+        final totalRecorrente = recorrentes.fold<double>(
+          0.0,
+          (soma, m) => soma + m.valor,
+        );
+        recomendacoes.add(
+          'Despesas recorrentes identificadas: ${recorrentes.length} registro(s) '
+          'somando ${FormatadorMonetario.formatarReais(totalRecorrente)}.',
+        );
       }
     }
 
