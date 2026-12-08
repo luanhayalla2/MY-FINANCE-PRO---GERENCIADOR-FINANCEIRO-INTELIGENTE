@@ -1,8 +1,8 @@
-# 💰 MY FINANCE PRO — Meu Gerenciador Financeiro Inteligente
+# 💰 MY FINANCE PRO — Enterprise Premium Edition
 
 > **Controle inteligente. Futuro financeiro melhor.**
 
-Projeto desenvolvido para atender ao **Desafio 3 — Meu Gerenciador Financeiro**, da **Trilha de Desenvolvimento de Sistemas** da instituição **Trilhas**.
+Gerenciador financeiro pessoal em linha de comando (CLI) desenvolvido exclusivamente em **Dart**, criado para atender ao **Desafio 3 — Meu Gerenciador Financeiro** da **Trilha de Desenvolvimento de Sistemas** da instituição **Trilhas**.
 
 ---
 
@@ -22,37 +22,64 @@ Projeto desenvolvido para atender ao **Desafio 3 — Meu Gerenciador Financeiro*
 
 ## 📖 Descrição do Sistema
 
-O **MY FINANCE PRO** é um gerenciador financeiro pessoal em linha de comando (CLI) desenvolvido exclusivamente em **Dart**. Ele permite controlar receitas e despesas em memória durante a execução, oferecendo uma interface de terminal organizada com cores ANSI, formatação monetária em reais (`R$`), relatórios agrupados por categoria com barras proporcionais e uma análise financeira inteligente baseada nos registros cadastrados.
+O **MY FINANCE PRO** é uma aplicação CLI de padrão empresarial para controle financeiro pessoal em memória durante a execução. Além de cumprir integralmente os requisitos de cadastro, listagem, filtros, edição, exclusão, resumo assíncrono e relatórios por categoria, o sistema conta com:
+
+- **Relógio Digital Animado (`MFP • ENTERPRISE`):** horário em tempo real (`HH:mm:ss`), dois-pontos piscando, dígitos grandes em azul-ciano, barra animada de segundos e data completa em português.
+- **Dashboard Executivo (`VISÃO GERAL`):** Score de Saúde Financeira (0–100), contadores progressivos em `R$`, barra de economia e gráfico comparativo Receitas vs Despesas.
+- **Assistente MY FINANCE AI:** motor de regras locais explicáveis que identifica concentração de gastos, crescimento mensal, despesas recorrentes e gastos fora do padrão histórico.
+- **Metas Financeiras, Cofre de Economia & Radar Financeiro:** contribuições em metas, tetos por categoria, limite global de despesas e central de alertas.
+- **Acessibilidade & Exportação:** detecção automática de ANSI, modo compacto, 3 temas visuais, modo apresentação e exportação de relatórios em `.txt` e `.csv`.
 
 ---
 
 ## 🎯 Objetivos
 
-- Oferecer um controle financeiro pessoal simples, organizado e preciso diretamente no terminal.
-- Aplicar boas práticas de **Programação Orientada a Objetos (POO)**, **Clean Code**, **programação assíncrona** e **validação de dados** em Dart.
-- Garantir precisão financeira em cálculos monetários (armazenamento interno em centavos para evitar erros de arredondamento).
-- Assegurar a confiabilidade das regras de negócio por meio de testes automatizados.
+- Oferecer controle financeiro pessoal simples, preciso e visualmente profissional diretamente no terminal.
+- Aplicar **Programação Orientada a Objetos (POO)**, **Clean Code**, **programação assíncrona** e **validação rigorosa de dados** em Dart puro.
+- Garantir precisão financeira utilizando armazenamento interno em centavos (`int`) para evitar erros de ponto flutuante.
+- Assegurar confiabilidade por meio de análise estática e suíte completa de testes automatizados.
 
 ---
 
-## ✨ Funcionalidades
+## ✨ Funcionalidades e Menu Principal
 
-1. **Cadastro de movimentações** (Receitas e Despesas) com tipo, descrição, valor, categoria sugerida/personalizada e confirmação.
-2. **Listagem formatada** em tabela (`ID | DATA | DESCRIÇÃO | TIPO | CATEGORIA | VALOR`) com cores distintas para receitas (verde) e despesas (vermelho).
-3. **Consulta por ID** com exibição detalhada do registro.
-4. **Filtros avançados** por tipo (Receitas/Despesas), categoria e período (`dd/mm/aaaa`).
-5. **Edição e exclusão** por ID com confirmação antes de excluir, bloqueio de IDs inexistentes, recálculo automático dos indicadores e não reutilização de IDs removidos.
-6. **Resumo financeiro assíncrono** (`Future`, `async`, `await`, `Future.delayed`) com total de receitas, total de despesas, saldo disponível (incluindo negativo), quantidade de registros, média de despesas, maior despesa, maior receita e categoria com maior gasto.
-7. **Relatório de gastos por categoria** usando `Map<String, double>` ordenado do maior para o menor gasto, com barras visuais proporcionais no terminal.
-8. **Análise financeira inteligente** baseada exclusivamente nos dados cadastrados (comprometimento da receita, economia, saldo negativo e maior concentração de gastos).
-9. **Carregamento de dados demonstrativos** com proteção contra duplicação acidental.
+Ao executar o sistema, o menu empresarial é apresentado com as opções abaixo:
+
+```text
+1.  Dashboard executivo
+2.  Cadastrar movimentação
+3.  Listar movimentações
+4.  Consultar por ID
+5.  Filtrar movimentações
+6.  Editar movimentação
+7.  Excluir movimentação
+8.  Resumo financeiro
+9.  Relatórios avançados
+10. MY FINANCE AI
+11. Metas financeiras & Cofre
+12. Radar financeiro
+13. Histórico de atividades
+14. Exportar relatórios
+15. Configurações & Modo Apresentação
+16. Carregar dados demonstrativos
+17. Relógio digital em tempo real
+0.  Encerrar sistema
+```
+
+### Destaques Técnicos
+
+- **Precisão Financeira:** valores armazenados em centavos (`valorEmCentavos`) com apresentação padronizada em reais (`R$ 1.234,56`).
+- **IDs Únicos:** identificadores incrementais que nunca são reutilizados após exclusão.
+- **Animações Opcionais (`AnimacoesTerminal` & `RelogioAnimadoTerminal`):** inicialização cinematográfica, barras de progresso com `\r`, contadores animados e relógio oficial com opção de desativação para terminais sem suporte ANSI.
+- **Segurança & Rastreabilidade:** confirmação antes de exclusões, bloqueio de valores `NaN`/infinitos/negativos e registro automático de atividades da sessão.
 
 ---
 
 ## 🛠️ Tecnologias Utilizadas
 
 - **Dart SDK** (`^3.14.1`)
-- **dart:io** para entrada e saída no terminal
+- **dart:io** para entrada/saída no terminal, detecção ANSI e exportação de arquivos
+- **package:path** para manipulação segura de caminhos na exportação
 - **package:test** para testes automatizados
 - **package:lints** para análise estática e padronização de código
 
@@ -63,39 +90,49 @@ O **MY FINANCE PRO** é um gerenciador financeiro pessoal em linha de comando (C
 ```text
 my_finance_pro/
 ├── bin/
-│   └── my_finance_pro.dart              # Ponto de entrada da aplicação CLI
+│   └── my_finance_pro.dart              # Ponto de entrada da aplicação CLI e flags
 ├── lib/
 │   ├── cli/
-│   │   └── menu_cli.dart                # Menu interativo e fluxos de entrada/saída
+│   │   └── menu_cli.dart                # Menu interativo modular e fluxos CLI
 │   ├── models/
-│   │   └── movimentacao.dart            # Modelo Movimentacao e enum TipoMovimentacao
+│   │   ├── meta_financeira.dart         # Metas de economia e tetos por categoria
+│   │   ├── movimentacao.dart            # Modelo Movimentacao e enum TipoMovimentacao
+│   │   └── registro_operacao.dart       # Registro de auditoria/histórico da sessão
 │   ├── reports/
+│   │   ├── dashboard_executivo.dart     # Cards VISÃO GERAL, MY FINANCE AI, Radar e Cofre
 │   │   └── relatorio_financeiro.dart    # Tabelas, resumo, barras e análise inteligente
 │   ├── services/
-│   │   └── gerenciador_financeiro.dart  # Regras de negócio, filtros e cálculos
+│   │   ├── analisador_inteligente.dart  # Motor de regras MY FINANCE AI e comparação mensal
+│   │   ├── exportador_relatorio.dart    # Exportação de relatórios em .TXT e .CSV
+│   │   ├── gerenciador_financeiro.dart  # Regras de negócio, metas, cofre e cálculos
+│   │   └── radar_financeiro.dart        # Varredura de limites e central de notificações
 │   └── utils/
-│       ├── cores_terminal.dart          # Códigos ANSI para cores no terminal
+│       ├── animacoes_terminal.dart      # Animações assíncronas reutilizáveis
+│       ├── cores_terminal.dart          # Paleta ANSI, detecção de suporte, temas e modo compacto
 │       ├── formatador_monetario.dart    # Formatação em R$, datas e percentuais
-│       └── validadores.dart             # Validação de entradas e categorias
+│       ├── relogio_animado_terminal.dart# Relógio digital animado e data completa em PT-BR
+│       └── validadores.dart             # Validação de entradas e categorias sugeridas
 ├── test/
-│   └── gerenciador_financeiro_test.dart # Suíte de testes automatizados
+│   ├── enterprise_upgrade_test.dart     # Testes de metas, cofre, radar, AI, temas e exportação
+│   ├── gerenciador_financeiro_test.dart # Testes obrigatórios de CRUD, filtros e cálculos
+│   └── relogio_animado_test.dart        # Testes do relógio digital e formatação PT-BR
 ├── .gitignore
 ├── analysis_options.yaml
-├── pubspec.yaml
-└── README.md
+├── CHANGELOG.md
+└── pubspec.yaml
 ```
 
 ---
 
 ## ⚙️ Requisitos para Instalação
 
-- [Dart SDK](https://dart.dev/get-dart) versão `3.0` ou superior instalado e disponível no `PATH` do sistema.
+- [Dart SDK](https://dart.dev/get-dart) versão `3.0` ou superior instalado e configurado no `PATH`.
 
 ---
 
 ## ▶️ Como Executar
 
-No terminal, acesse a pasta do projeto e execute:
+No terminal, acesse a pasta `my_finance_pro` e execute:
 
 ```bash
 cd my_finance_pro
@@ -103,62 +140,49 @@ dart pub get
 dart run
 ```
 
----
+### Flags Opcionais de Acessibilidade
 
-## 🧪 Como Executar os Testes e Análise Estática
-
-Para validar o código com o analisador estático e executar todos os testes automatizados:
-
-```bash
-cd my_finance_pro
-dart analyze
-dart test
-```
-
----
-
-## 💡 Exemplos de Utilização
-
-Ao iniciar com `dart run`:
-
-- Escolha a opção `16` para carregar os **dados demonstrativos** (3 receitas e 5 despesas fictícias).
-- Escolha a opção `1` para abrir o **Dashboard Executivo** (`VISÃO GERAL`) com contadores progressivos e gráfico comparativo.
-- Escolha a opção `3` para visualizar todas as movimentações em tabela colorida.
-- Escolha a opção `8` para acompanhar o **Resumo Financeiro** assíncrono.
-- Escolha a opção `9` para acessar os **Relatórios Avançados** (receitas, despesas, categorias com barras e comparação mensal).
-- Escolha a opção `10` para consultar o **MY FINANCE AI** com diagnóstico explicável, detecção de anomalias e conquistas.
-- Escolha a opção `11` para gerenciar **Metas Financeiras & Cofre de Economia**.
-- Escolha a opção `12` para abrir o **Radar Financeiro & Central de Alertas**.
-- Escolha a opção `13` para ver o **Histórico de Atividades** e a opção `14` para **Exportar Relatórios (.TXT / .CSV)**.
-- Escolha a opção `15` para **Configurações** (Temas, Animações, Cores ANSI, Modo Compacto e **Modo Apresentação**).
-
-Flags opcionais de execução via terminal:
 ```bash
 dart run bin/my_finance_pro.dart --sem-animacoes --sem-cores --compacto
 ```
 
 ---
 
-## 🚀 Recursos da Edição Enterprise Premium
+## 🧪 Como Executar os Testes e Análise Estática
 
-- **Identidade Visual & Animações (`AnimacoesTerminal`):** inicialização cinematográfica com logotipo ASCII `MFP`, barra de progresso `[████████████████████] 100%`, efeito de digitação, transições entre telas, contadores progressivos em `R$` e encerramento animado.
-- **Acessibilidade & Temas (`CoresTerminal`):** detecção automática de suporte ANSI (`stdout.supportsAnsiEscapes`), desativação manual de cores, **Modo Compacto** e 3 temas configuráveis (*Corporativo Azul*, *Esmeralda Executivo* e *Alto Contraste*).
-- **Dashboard Executivo & Gráficos:** card `VISÃO GERAL`, Score de Saúde Financeira (0–100), economia do período, gráfico Receitas vs Despesas e Central de Notificações.
-- **MY FINANCE AI (`AnalisadorInteligente`):** motor de regras locais explicáveis que analisa comprometimento, crescimento de despesas entre meses, gastos fora do padrão histórico (`> 2x` a média) e despesas recorrentes.
-- **Metas, Cofre & Radar Financeiro (`RadarFinanceiro`):** contribuições em metas, cálculo de valor faltante, Cofre de Economia (depósitos e resgates), limite global de despesas e tetos por categoria.
-- **Histórico, Exportação & Modo Apresentação:** rastreabilidade de operações da sessão, exportação `.txt`/`.csv` e vitrine guiada automatizada.
+Para formatar, validar com o analisador estático e rodar toda a suíte de testes:
+
+```bash
+cd my_finance_pro
+dart format .
+dart analyze
+dart test
+```
+
+---
+
+## 💡 Roteiro Rápido de Demonstração
+
+1. Ao iniciar com `dart run`, observe a **inicialização cinematográfica** e o **Relógio Digital Animado (`MFP • ENTERPRISE`)**.
+2. Escolha a opção **`16`** para carregar os **dados demonstrativos** (3 receitas e 5 despesas).
+3. Acesse **`1`** para visualizar o **Dashboard Executivo** com contadores em `R$` e gráfico comparativo.
+4. Acesse **`10`** para executar o diagnóstico do **MY FINANCE AI** e conferir as conquistas desbloqueadas.
+5. Acesse **`11`** e **`12`** para testar **Metas, Cofre de Economia e Radar Financeiro**.
+6. Acesse **`14`** para exportar seus relatórios em `.txt` ou `.csv`.
+
+---
 
 ## 🧠 Conceitos de Dart Aplicados
 
-- **Orientação a Objetos:** encapsulamento (`_id`, `_valorEmCentavos`, `_movimentacoes`), construtores com validação, getters, setters e enums aprimorados (`TipoMovimentacao`).
+- **Orientação a Objetos:** encapsulamento (`_id`, `_valorEmCentavos`, `_movimentacoes`), construtores com validação, getters, setters e enums aprimorados (`TipoMovimentacao`, `TipoMeta`, `TemaVisual`, `SeveridadeAlerta`).
 - **Coleções:** `List<Movimentacao>` e `Map<String, double>` ordenado para agrupamento por categoria.
-- **Programação Assíncrona:** `Future<ResumoFinanceiro>`, `async`, `await` e `Future.delayed`.
-- **Tratamento de Erros:** uso de `try/catch`, `FormatException`, `ArgumentError` e `StateError` para impedir valores `NaN`, infinitos, negativos, textos vazios e IDs inexistentes.
+- **Programação Assíncrona:** `Future`, `async`, `await` e `Future.delayed` no resumo financeiro, animações e relógio em tempo real.
+- **Tratamento de Erros:** `try/catch`, `FormatException`, `ArgumentError` e `StateError` protegendo contra valores `NaN`, infinitos, negativos, textos vazios e IDs inexistentes.
 
 ---
 
 ## 🤖 Uso de Inteligência Artificial e Adaptações
 
-- **Como a IA auxiliou no desenvolvimento:** apoiou na estruturação arquitetural do projeto em camadas (`models`, `services`, `reports`, `utils`, `cli`), na escrita da suíte de testes automatizados, na padronização de validações e na formatação da interface CLI com códigos ANSI.
+- **Como a IA auxiliou no desenvolvimento:** apoiou na arquitetura em camadas (`models`, `services`, `reports`, `utils`, `cli`), na criação das animações e do relógio digital em Dart puro, na construção do motor de regras `MY FINANCE AI` e na escrita dos testes automatizados.
 - **O que foi adaptado pelos participantes:** `[Descreva aqui ajustes de textos, categorias, testes manuais ou personalizações realizadas pela equipe]`.
-- **Como os resultados foram verificados:** execução de `dart format .`, `dart analyze` (sem erros/avisos), execução de `dart test` com 26 testes automatizados aprovados e testes interativos via `dart run`.
+- **Como os resultados foram verificados:** execução de `dart format .`, `dart analyze` (`No issues found!`), `dart test` com **30 testes automatizados aprovados** e validação interativa via `dart run` no terminal.
