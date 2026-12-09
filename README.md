@@ -28,7 +28,7 @@ O **MY FINANCE PRO** é uma aplicação CLI de padrão empresarial para controle
 - **Dashboard Executivo (`VISÃO GERAL`):** Score de Saúde Financeira (0–100), contadores progressivos em `R$`, barra de economia e gráfico comparativo Receitas vs Despesas.
 - **Assistente MY FINANCE AI:** motor de regras locais explicáveis que identifica concentração de gastos, crescimento mensal, despesas recorrentes e gastos fora do padrão histórico.
 - **Metas Financeiras, Cofre de Economia & Radar Financeiro:** contribuições em metas, tetos por categoria, limite global de despesas e central de alertas.
-- **Acessibilidade & Exportação:** detecção automática de ANSI, modo compacto, 3 temas visuais, modo apresentação e exportação de relatórios em `.txt` e `.csv`.
+- **Acessibilidade & Exportação:** detecção automática de ANSI, modo compacto, 3 temas visuais, modo apresentação e exportação de relatórios em `.txt`, `.csv` e `.pdf`.
 
 ---
 
@@ -77,11 +77,15 @@ Ao executar o sistema, o menu empresarial é apresentado com as opções abaixo:
 
 ## 📸 Demonstração no Terminal
 
-### Inicialização Cinematográfica, Relógio Digital Animado e Menu Principal
+### 1. Inicialização Cinematográfica, Relógio Digital Animado e Menu Principal
+
+> Logotipo `MFP`, barra de progresso `100%`, checklist de módulos carregados, painel oficial `MFP • ENTERPRISE` em tempo real e menu empresarial completo.
 
 ![Inicialização, Relógio Digital Animado e Menu Principal do MY FINANCE PRO](docs/screenshots/terminal-inicializacao-relogio.jpg)
 
-### Dashboard Executivo (`VISÃO GERAL`) e Assistente `MY FINANCE AI`
+### 2. Dashboard Executivo (`VISÃO GERAL`) e Assistente `MY FINANCE AI`
+
+> Painel com Score de Saúde Financeira, totais formatados em `R$`, economia do período, gráfico comparativo Receitas vs Despesas e diagnóstico inteligente baseado em regras reais.
 
 ![Dashboard Executivo e Assistente MY FINANCE AI no Terminal](docs/screenshots/terminal-dashboard-ai.jpg)
 
@@ -115,7 +119,7 @@ my_finance_pro/
 │   │   └── relatorio_financeiro.dart    # Tabelas, resumo, barras e análise inteligente
 │   ├── services/
 │   │   ├── analisador_inteligente.dart  # Motor de regras MY FINANCE AI e comparação mensal
-│   │   ├── exportador_relatorio.dart    # Exportação de relatórios em .TXT e .CSV
+│   │   ├── exportador_relatorio.dart    # Exportação de relatórios em .TXT, .CSV e .PDF
 │   │   ├── gerenciador_financeiro.dart  # Regras de negócio, metas, cofre e cálculos
 │   │   └── radar_financeiro.dart        # Varredura de limites e central de notificações
 │   └── utils/
@@ -180,7 +184,7 @@ dart test
 3. Acesse **`1`** para visualizar o **Dashboard Executivo** com contadores em `R$` e gráfico comparativo.
 4. Acesse **`10`** para executar o diagnóstico do **MY FINANCE AI** e conferir as conquistas desbloqueadas.
 5. Acesse **`11`** e **`12`** para testar **Metas, Cofre de Economia e Radar Financeiro**.
-6. Acesse **`14`** para exportar seus relatórios em `.txt` ou `.csv`.
+6. Acesse **`9`** (Relatórios Avançados) ou **`14`** (Exportar Relatórios) para gerar e exportar relatórios em `.txt`, `.csv` ou `.pdf`.
 
 ---
 

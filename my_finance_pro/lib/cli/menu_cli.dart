@@ -415,10 +415,12 @@ class MenuCli {
     print('2. Relatório de despesas');
     print('3. Relatório por categoria (gráfico em barras)');
     print('4. Relatório mensal e comparação entre períodos');
+    print('5. Exportar relatório executivo completo (.PDF)');
+    print('6. Exportar movimentações (.PDF)');
     print('0. Voltar');
     stdout.write('Escolha uma opção: ');
 
-    final opcao = Validadores.validarOpcaoMenu(stdin.readLineSync(), 0, 4);
+    final opcao = Validadores.validarOpcaoMenu(stdin.readLineSync(), 0, 6);
     switch (opcao) {
       case 0:
         return;
@@ -452,6 +454,28 @@ class MenuCli {
         RelatorioFinanceiro.exibirRelatorioCategorias(_gerenciador);
       case 4:
         await DashboardExecutivo.exibirComparacaoMensal(_gerenciador);
+      case 5:
+        final caminho = await AnimacoesTerminal.mostrarCarregamento(
+          'Gerando relatório executivo PDF',
+          tarefa: () => ExportadorRelatorio.exportar(
+            gerenciador: _gerenciador,
+            formato: 'pdf',
+          ),
+        );
+        await AnimacoesTerminal.mostrarSucesso(
+          'Relatório PDF exportado para: $caminho',
+        );
+      case 6:
+        final caminho = await AnimacoesTerminal.mostrarCarregamento(
+          'Exportando movimentações PDF',
+          tarefa: () => ExportadorRelatorio.exportar(
+            gerenciador: _gerenciador,
+            formato: 'pdf_movimentacoes',
+          ),
+        );
+        await AnimacoesTerminal.mostrarSucesso(
+          'Arquivo PDF de movimentações exportado para: $caminho',
+        );
     }
   }
 
@@ -560,10 +584,12 @@ class MenuCli {
     await AnimacoesTerminal.transicaoTela('EXPORTAR RELATÓRIOS');
     print('1. Exportar relatório executivo completo (.TXT)');
     print('2. Exportar movimentações (.CSV)');
+    print('3. Exportar relatório executivo completo (.PDF)');
+    print('4. Exportar movimentações (.PDF)');
     print('0. Voltar');
     stdout.write('Escolha uma opção: ');
 
-    final opcao = Validadores.validarOpcaoMenu(stdin.readLineSync(), 0, 2);
+    final opcao = Validadores.validarOpcaoMenu(stdin.readLineSync(), 0, 4);
     switch (opcao) {
       case 0:
         return;
@@ -588,6 +614,28 @@ class MenuCli {
         );
         await AnimacoesTerminal.mostrarSucesso(
           'Arquivo CSV exportado para: $caminho',
+        );
+      case 3:
+        final caminho = await AnimacoesTerminal.mostrarCarregamento(
+          'Gerando relatório executivo PDF',
+          tarefa: () => ExportadorRelatorio.exportar(
+            gerenciador: _gerenciador,
+            formato: 'pdf',
+          ),
+        );
+        await AnimacoesTerminal.mostrarSucesso(
+          'Relatório PDF exportado para: $caminho',
+        );
+      case 4:
+        final caminho = await AnimacoesTerminal.mostrarCarregamento(
+          'Exportando movimentações PDF',
+          tarefa: () => ExportadorRelatorio.exportar(
+            gerenciador: _gerenciador,
+            formato: 'pdf_movimentacoes',
+          ),
+        );
+        await AnimacoesTerminal.mostrarSucesso(
+          'Arquivo PDF de movimentações exportado para: $caminho',
         );
     }
   }

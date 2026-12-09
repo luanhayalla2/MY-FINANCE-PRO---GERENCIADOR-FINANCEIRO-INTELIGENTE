@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:my_finance_pro/models/meta_financeira.dart';
@@ -145,7 +146,7 @@ void main() {
       );
     });
 
-    test('Deve exportar relatórios em TXT e CSV corretamente', () async {
+    test('Deve exportar relatórios em TXT, CSV e PDF corretamente', () async {
       gerenciador.carregarDadosDemonstrativos();
 
       final txt = ExportadorRelatorio.gerarConteudoTxt(gerenciador);
@@ -155,6 +156,20 @@ void main() {
       final csv = ExportadorRelatorio.gerarConteudoCsv(gerenciador);
       expect(csv, startsWith('ID;DATA;TIPO;CATEGORIA;DESCRICAO;VALOR'));
 
+      final pdfExecBytes = ExportadorRelatorio.gerarBytesPdfExecutivo(
+        gerenciador,
+      );
+      final pdfExecTexto = latin1.decode(pdfExecBytes);
+      expect(pdfExecTexto, startsWith('%PDF-1.4'));
+      expect(pdfExecTexto.trimRight(), endsWith('%%EOF'));
+
+      final pdfMovBytes = ExportadorRelatorio.gerarBytesPdfMovimentacoes(
+        gerenciador,
+      );
+      final pdfMovTexto = latin1.decode(pdfMovBytes);
+      expect(pdfMovTexto, startsWith('%PDF-1.4'));
+      expect(pdfMovTexto.trimRight(), endsWith('%%EOF'));
+
       final tempDir = await Directory.systemTemp.createTemp('mfp_export_test_');
       try {
         final caminhoTxt = await ExportadorRelatorio.exportar(
@@ -163,6 +178,22 @@ void main() {
           diretorioDestino: tempDir.path,
         );
         expect(await File(caminhoTxt).exists(), isTrue);
+
+        final caminhoPdfExec = await ExportadorRelatorio.exportar(
+          gerenciador: gerenciador,
+          formato: 'pdf',
+          diretorioDestino: tempDir.path,
+        );
+        expect(caminhoPdfExec, endsWith('.pdf'));
+        expect(await File(caminhoPdfExec).exists(), isTrue);
+
+        final caminhoPdfMov = await ExportadorRelatorio.exportar(
+          gerenciador: gerenciador,
+          formato: 'pdf_movimentacoes',
+          diretorioDestino: tempDir.path,
+        );
+        expect(caminhoPdfMov, endsWith('.pdf'));
+        expect(await File(caminhoPdfMov).exists(), isTrue);
       } finally {
         if (await tempDir.exists()) {
           await tempDir.delete(recursive: true);
